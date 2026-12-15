@@ -78,7 +78,7 @@ for p in parts:
     for pin in p.pins:
         if not pin.nets: continue
         n = pin.nets[0].name
-        if n.startswith("NC") or n == "": continue
+        if n.startswith(("NC", "__NOCONNECT")) or n == "": continue   # chân bỏ trống: KHÔNG gán net
         for pad in f.Pads():
             if pad.GetNumber() == str(pin.num): pad.SetNet(net(n))
     # pad MP / EP không có trong symbol -> GND
@@ -240,7 +240,8 @@ def zone(layer, netname, poly, prio, hole=None):
     board.Add(z); return z
 FULL = [(-W/2, -H/2), (W/2, -H/2), (W/2, H/2), (-W/2, H/2)]
 zone(pcbnew.B_Cu, "GND", FULL, 0)
-zone(pcbnew.F_Cu, "GND", FULL, 0)
+gz_top = zone(pcbnew.F_Cu, "GND", FULL, 0)
+gz_top.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)   # bỏ mảnh GND mặt trên không nối
 # VBAT: vành ngoài nối pad pin -> 4 cụm motor, chừa lõi giữa (MPU, ESP, mạch tín hiệu)
 zone(pcbnew.F_Cu, "VBAT", FULL, 1, hole=[(-9.0, -19.5), (9.0, -19.5), (9.0, 12.0), (-9.0, 12.0)])
 
