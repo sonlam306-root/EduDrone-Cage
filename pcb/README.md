@@ -1,0 +1,54 @@
+# PCB rev A: mạch chính EduDrone Cage (34 × 40mm, 2 lớp, dày 1.0mm)
+
+![Bố trí rev A](../docs/images/pcb_rev_a_placement.png)
+*Trái: bố trí (Fab/courtyard). Giữa: mặt trên đã đổ GND. Phải: mặt dưới (nhìn lật).*
+
+## Trạng thái
+| Bước | Trạng thái |
+|---|---|
+| Sơ đồ mạch (SKiDL) → netlist, ERC | ✅ ERC sạch |
+| Viền, 4 lỗ M2 (28×34), luật JLC, đổ GND 2 lớp, lụa Arden mặt dưới | ✅ |
+| Đặt 66 linh kiện | ✅ DRC: không chồng courtyard, không vi phạm khoảng cách đồng–mép |
+| **Đi dây** | ⏳ **chưa**: làm trong KiCad (208 đường ratsnest) |
+| Gerber + CPL cho JLC | ⏳ sau khi đi dây |
+
+## File
+| File | Vai trò |
+|---|---|
+| `edudrone_cage_circuit.py` | **Nguồn sự thật của mạch** (SKiDL). Sửa mạch thì sửa ở đây |
+| `edudrone_cage.net` | Netlist KiCad sinh từ file trên |
+| `build_pcb.py` | Dựng lại `edudrone_cage.kicad_pcb`: viền, lỗ, đặt linh kiện, gán net, vùng GND |
+| `edudrone_cage.kicad_pcb` / `.kicad_pro` | Board KiCad 7, mở để đi dây |
+| `fp-lib-table` + `lib/` | Thư viện footprint của dự án: `Espressif` (ESP32-S3-MINI-1, lấy từ espressif/kicad-libraries, CC-BY-SA 4.0) và `Arden` (pad hàn motor/pin) |
+| `mini1_pins.json` | Bảng 65 chân MINI-1 rút từ symbol chính hãng |
+| `bom.csv` | BOM gộp theo giá trị (cột LCSC để trống, điền khi đặt hàng) |
+
+```bash
+export KICAD7_SYMBOL_DIR=/usr/share/kicad/symbols
+python3 edudrone_cage_circuit.py   # ERC + netlist
+python3 build_pcb.py               # CHÚ Ý: ghi đè edudrone_cage.kicad_pcb, mất phần đi dây
+```
+> Đã bắt đầu đi dây trong KiCad thì **đừng chạy lại `build_pcb.py`**. Sửa mạch xong thì dùng *Tools → Update PCB from Netlist* (nhập `edudrone_cage.net`).
+
+## Bố trí (gốc = tâm PCB, −y = phía trước)
+- **U1 ESP32-S3-MINI-1** ở mép trước, **vùng anten thò ra ngoài mép PCB**. Rule-area của footprint cấm đồng ở phần còn lại trên board.
+- **U3 MPU-6050** ở tâm (0, +2.6), trùng tâm khung.
+- 4 cụm motor (pad hàn + AO3400A + PMEG4030ER + R gate) ở 4 góc, pad motor sát mép trái/phải. M1 trước-phải, M2 sau-phải, M3 sau-trái, M4 trước-trái (khớp mixer ESP-Drone).
+- **USB-C** ở mép sau, giữa. Pad pin (J2) ở góc sau-trái. Mạch nguồn (LDO, AO3401A, B5819W) ở giữa phía sau.
+- J7 = cổng board cảm biến quang học (SH 8P đứng) ở mép trái. J8 = cổng WS2812 (SH 3P đứng) ở mép phải.
+- Lụa **Arden** ở góc dưới mặt dưới (B.SilkS, chữ lật).
+
+## Hướng dẫn đi dây (bắt buộc)
+1. **VBAT và GND motor:** đổ đồng VBAT trên F.Cu từ J2 → tụ C4 → 4 pad motor, rộng ≥ 3mm ở trục chính. Đường về GND motor (source AO3400A) đi bằng via xuống mặt B (GND kín). Netclass `POWER` = 0.8mm là mức tối thiểu cho nhánh từng motor.
+2. **Đường MOTn_N** (drain → pad motor → diode): ngắn, ≥ 0.8mm.
+3. **MPU-6050:** không đặt via dưới chip, không cho đường VBAT/motor chạy dưới hoặc sát U3. Tụ REGOUT/CPOUT/VDD sát chân.
+4. **USB D+/D−:** chạy cặp song song, ngắn, cùng lớp.
+5. **3V3:** từ U2 đi đường 0.4–0.5mm tới chân 3 của U1. Tụ 10µF + 100nF (C1/C2) sát chân 3.
+6. **Anten:** không đi dây và không đổ đồng trong rule-area. Board đã cắt đúng mép.
+7. Khâu via GND (stitching) quanh mép board và quanh các cụm motor, bước khoảng 3mm.
+8. Xong thì chạy DRC trong KiCad, *Edit → Fill All Zones*, rồi xuất Gerber + CPL (plugin JLC hoặc *Fabrication Outputs*).
+
+## Lưu ý đặt hàng
+- **PCBA một mặt** (mọi SMD ở mặt trên). Pad motor/pin là pad hàn tay.
+- Tụ C4 polymer 220µF loại 3528 (case B), chọn polymer, **không dùng tantalum MnO2**.
+- MPU-6050 đã EOL: chọn nguồn LCSC chính hãng.
