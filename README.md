@@ -56,5 +56,11 @@ openscad -D 'part="hub_bottom"' -o hub_bottom.stl cad/edudrone_cage.scad
 - [ ] Firmware: hồ sơ motor 8520, cắt motor khi pin yếu, driver WS2812 (GPIO13)
 - [ ] Tester: đo lực đẩy, thử sụt áp/brownout, bay giữ vị trí
 
+## Giấy phép
+
+- Phần cứng (CAD, STL, mạch, PCB, tài liệu): **CERN-OHL-S-2.0**, xem [LICENSE](LICENSE).
+- Firmware (khi thêm vào `firmware/`): **GPL-3.0**, theo ESP-Drone/Crazyflie.
+- Footprint ESP32-S3-MINI-1 lấy từ [espressif/kicad-libraries](https://github.com/espressif/kicad-libraries), giấy phép CC-BY-SA 4.0.
+
 ---
 Arden · THCS Kim Đồng
