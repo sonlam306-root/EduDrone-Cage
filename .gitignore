@@ -1,0 +1,7 @@
+*.log
+*.echo
+.DS_Store
+# KiCad
+*-backups/
+*.kicad_prl
+fp-info-cache
