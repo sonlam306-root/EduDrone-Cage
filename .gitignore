@@ -9,3 +9,4 @@ __pycache__/
 *.erc
 *_sklib.py
 skidl_REPL.*
+pcb/fab/

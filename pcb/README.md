@@ -58,3 +58,29 @@ python3 build_pcb.py               # CHÚ Ý: ghi đè edudrone_cage.kicad_pcb, 
 - Tụ C4 polymer 220µF loại 3528 (case B), chọn polymer, **không dùng tantalum MnO2**.
 - **MPU-6050 (C24112) đang hết hàng trên LCSC, giá khoảng 12.7 USD.** Kiểm tồn kho trước khi đặt, hoặc cân nhắc đổi IMU (nhớ đổi driver firmware).
 - File CPL xuất sau khi đi dây, bằng plugin JLC hoặc *Fabrication Outputs → Component Placement*, rồi kiểm xoay trong trình xem của JLC.
+
+## Đặt hàng (giống KD-GW: PCB + stencil thép, tự lắp; hoặc JLC lắp sẵn)
+Sau khi đi dây xong và DRC sạch:
+```bash
+python3 export_fab.py     # tự chạy DRC trước; còn lỗi hoặc chưa đi dây xong thì dừng, không xuất
+```
+Kết quả nằm trong `pcb/fab/`: `EduDrone-Cage-revA-gerber.zip`, `-BOM.csv`, `-CPL.csv` và `drc.rpt`.
+
+**Thông số đặt PCB trên JLC**
+| Mục | Chọn |
+|---|---|
+| Base material / Layers | FR-4 / 2 |
+| Kích thước | 34 × 40 mm (tự nhận từ Gerber) |
+| PCB Thickness | **1.0 mm** |
+| Surface Finish | **ENIG**: phẳng, dễ hàn QFN-24 0.5mm (MPU) và pad LGA của ESP32-S3-MINI-1. HASL lồi, dễ gây chập/hở |
+| Min via | 0.3 mm khoan / 0.6 mm pad (POWER 0.4/0.8) |
+| Mark on PCB | **Remove Mark**: không in mã đơn JLC lên board (board chỉ có chữ Arden) |
+
+**Stencil (tự lắp như KD-GW)**
+- Đặt **SMT-Stencil**, chỉ mặt **Top** (mọi SMD ở mặt trên), thép **0.10 mm**. 0402, QFN 0.5mm và LGA cần lớp paste mỏng; 0.12mm dễ chập chân MPU.
+- Lớp paste lấy từ `F_Paste` trong zip Gerber.
+- Thứ tự hàn gợi ý: in paste → đặt U1, U3 trước → linh kiện nhỏ → hot plate/hot air → hàn tay J1, J5–J8 (pad dây) → kiểm 3V3 không chập GND trước khi cắm USB.
+
+**Hoặc JLC lắp sẵn (PCBA)**: tải thêm BOM + CPL. Kiểm xoay linh kiện trên trình xem của JLC, nhất là U1, U3, Q, D và J2.
+
+**MPU-6050:** ESP-Drone chỉ có driver MPU6050 (`components/drivers/i2c_devices/mpu6050`), nên giữ nguyên chip để khỏi sửa firmware. LCSC đang hết hàng (C24112): mua chip QFN-24 rời ở nhà cung cấp tin cậy và kiểm `WHO_AM_I = 0x68` khi lên mạch, vì hàng nhái rất nhiều.
