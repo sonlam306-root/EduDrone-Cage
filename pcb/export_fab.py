@@ -31,7 +31,9 @@ pcbnew.ZONE_FILLER(board).Fill(board.Zones())
 rpt = os.path.join(OUT, "drc.rpt"); os.makedirs(OUT, exist_ok=True)
 pcbnew.WriteDRCReport(board, rpt, pcbnew.EDA_UNITS_MILLIMETRES, True)
 cnt = collections.Counter(re.findall(r"^\[(\w+)\]", open(rpt).read(), re.M))
-blocking = {k: v for k, v in cnt.items() if not k.startswith(("silk", "text_height", "lib_footprint"))}
+WARN = ("silk", "text_height", "lib_footprint")   # cảnh báo, không chặn. starved_thermal LÀ lỗi chặn (pad nguồn nối yếu)
+blocking = {k: v for k, v in cnt.items() if not k.startswith(WARN)}
+
 print("DRC:", dict(cnt))
 if blocking and not FORCE:
     sys.exit(f"DỪNG: board còn lỗi DRC/chưa đi dây xong {blocking}. Đi dây trong KiCad rồi chạy lại.")

@@ -15,7 +15,7 @@ OUT = os.path.join(HERE, "edudrone_cage.kicad_pcb")
 SYS_FP = "/usr/share/kicad/footprints"
 LIBS = {"Espressif": os.path.join(HERE, "lib/Espressif.pretty"), "Arden": os.path.join(HERE, "lib/Arden.pretty")}
 
-W, H = 34.0, 40.0            # PCB
+W, H = 36.0, 44.0            # PCB (rev A nới từ 34x40 để đi dây thoáng; lỗ M2 giữ 28x34)
 HOLE_DX, HOLE_DY = 28.0, 34.0
 OX, OY = 100.0, 100.0        # gốc trên trang KiCad
 
@@ -104,24 +104,24 @@ def by_net_pin(cls_name, netname):
     return find(lambda p: p.name == cls_name and netname in nets_of(p))[0]
 
 # ---- linh kiện chính (ref cố định trong mạch SKiDL)
-place("U1", 0, -11.7)                 # anten (rule-area) thò ra mép trước
+place("U1", 0, -13.7)                 # anten (rule-area) thò ra mép trước
 place("U3", 0, 0.0)                   # MPU-6050 ở tâm khung
-place("J2", 0, 16.4)                  # USB-C, miệng ra mép sau
-place("J1", -9.2, 15.0, 90)           # pad pin
-place("J3", -13.6, -1.3, 90)          # cảm biến quang học
-place("J4", 13.6, 0.5, 270)           # WS2812
-place("U2", 3.2, 8.4)                 # LDO
-place("Q5", 8.6, 17.4)                # ideal-diode
-place("D5", 7.4, 13.0, 90)            # VBUS -> VSYS
-place("C100", -4.8, 8.4)              # 220u polymer
-place("SW1", 5.4, -1.4)               # BOOT
-place("SW2", -5.4, -1.4)              # RST
+place("J2", 0, 18.4)                  # USB-C, miệng ra mép sau
+place("J1", -8.8, 17.0, 90)           # pad pin
+place("J3", -15.4, -0.6, 90)          # cảm biến quang học
+place("J4", 15.4, 0.5, 270)           # WS2812
+place("U2", 3.2, 9.6)                 # LDO
+place("Q5", 8.6, 19.2)                # ideal-diode
+place("D5", 7.4, 14.8, 90)            # VBUS -> VSYS
+place("C100", -4.8, 9.6)              # 220u polymer
+place("SW1", 5.4, -3.8)               # BOOT
+place("SW2", -5.4, -3.8, 180)          # RST (xoay: pad GND quay về U1.63)
 
 # 4 cụm motor: pad J(4+i), Q(i), D(i)
-MOT = {1: ((15.2, -11.0, 90), (11.4, -12.4), (11.4, -9.0, 0)),     # trước-phải
-       2: ((15.2, 9.0, 90),   (11.6, 7.0),   (11.4, 10.2, 0)),     # sau-phải
-       3: ((-15.2, 9.0, 270), (-11.6, 7.0),  (-11.4, 10.2, 180)),  # sau-trái
-       4: ((-15.2, -11.0, 270), (-11.4, -12.4), (-11.4, -9.0, 180))}  # trước-trái
+MOT = {1: ((16.2, -12.0, 90), (12.2, -12.5), (12.2, -9.1, 0)),     # trước-phải
+       2: ((16.2, 10.5, 90),  (12.4, 8.2),   (12.2, 11.6, 0)),     # sau-phải
+       3: ((-16.2, 10.5, 270), (-12.4, 8.2), (-12.2, 11.6, 180)),  # sau-trái
+       4: ((-16.2, -12.0, 270), (-12.2, -12.5), (-12.2, -9.1, 180))}  # trước-trái
 for i, ((px, py, pr), (qx, qy), (dx, dy, dr)) in MOT.items():
     place(f"J{4+i}", px, py, pr)
     place(f"Q{i}", qx, qy, 90 if px > 0 else 270)
@@ -177,12 +177,12 @@ def anchor_xy(p):
                 pos = f.GetPosition(); best = (pcbnew.ToMM(pos.x) - OX, pcbnew.ToMM(pos.y) - OY)
     if best: return best
     if near == "MPU": return (0.0, 0.0)
-    if near == "LDO": return (3.2, 8.4)
-    if near == "MOT_F": return (11.0, -5.5)     # giữa 2 cụm motor phải-trước
-    if near == "MOT_R": return (-11.0, 4.0)     # cụm sau-trái
+    if near == "LDO": return (3.2, 9.6)
+    if near == "MOT_F": return (12.0, -6.0)     # giữa 2 cụm motor phải-trước
+    if near == "MOT_R": return (-12.0, 4.5)     # cụm sau-trái
     ns = nets_of(p)
-    if "VSYS" in ns: return (3.2, 8.4)
-    if "VBAT" in ns: return (-4.8, 8.4)
+    if "VSYS" in ns: return (3.2, 9.6)
+    if "VBAT" in ns: return (-4.8, 9.6)
     if "+3V3" in ns: return (0.0, 0.0)
     return (0, 5)
 
@@ -243,7 +243,7 @@ zone(pcbnew.B_Cu, "GND", FULL, 0)
 gz_top = zone(pcbnew.F_Cu, "GND", FULL, 0)
 gz_top.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)   # bỏ mảnh GND mặt trên không nối
 # VBAT: vành ngoài nối pad pin -> 4 cụm motor, chừa lõi giữa (MPU, ESP, mạch tín hiệu)
-zone(pcbnew.F_Cu, "VBAT", FULL, 1, hole=[(-9.0, -19.5), (9.0, -19.5), (9.0, 12.0), (-9.0, 12.0)])
+zone(pcbnew.F_Cu, "VBAT", FULL, 1, hole=[(-9.5, -21.5), (9.5, -21.5), (9.5, 13.5), (-9.5, 13.5)])
 
 # ---- lụa
 def text(s, x, y, layer, size=1.0, mirror=False):
@@ -251,8 +251,8 @@ def text(s, x, y, layer, size=1.0, mirror=False):
     t.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(size), pcbnew.FromMM(size))); t.SetTextThickness(pcbnew.FromMM(size*0.15))
     if mirror: t.SetMirrored(True)
     board.Add(t)
-text("Arden", -8.6, 18.7, pcbnew.B_SilkS, 1.0, mirror=True)       # góc mặt dưới
-text("▲ FRONT", 0, -3.6, pcbnew.F_SilkS, 0.7)
+text("Arden", -9.6, 20.7, pcbnew.B_SilkS, 1.0, mirror=True)       # góc mặt dưới
+text("▲ FRONT", 0, -4.8, pcbnew.F_SilkS, 0.7)
 for i, (pad, _, _) in MOT.items():
     text(f"M{i}", pad[0] - (2.8 if pad[0] > 0 else -2.8), pad[1] + (3.6 if pad[1] < 0 else -3.6), pcbnew.F_SilkS, 0.8)
 

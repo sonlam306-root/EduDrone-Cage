@@ -97,7 +97,7 @@ Hai chân tránh dùng: GPIO45/46 (strapping VDD_SPI / boot) và GPIO26–32 (fl
 ---
 
 ## 4. PCB
-- **34 × 40mm, 2 lớp, dày 1.0mm**, 4 lỗ M2 ở góc, khoảng cách lỗ **28 × 34mm** (khớp cột trên khung). Nên dùng ống đệm cao su M2 chống rung cho IMU.
+- **36 × 44mm, 2 lớp, dày 1.0mm** (rev A nới từ 34 × 40 để đi dây thoáng, nặng thêm khoảng 0.4g), 4 lỗ M2 khoảng cách **28 × 34mm** (khớp cột trên khung). Nên dùng ống đệm cao su M2 chống rung cho IMU.
 - Lớp dưới phủ GND gần kín, chừa vùng anten.
 - Lụa mặt dưới góc: **Arden**.
 - Mặt trên: ESP32-S3-MINI-1 phía mép trước, anten hướng ra ngoài; MPU6050 ở tâm; 4 MOSFET và diode ở 4 góc gần pad motor.

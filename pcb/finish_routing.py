@@ -16,7 +16,7 @@ import pcbnew
 HERE = os.path.dirname(os.path.abspath(__file__))
 PCB = os.path.join(HERE, "edudrone_cage.kicad_pcb")
 OX = OY = 100.0
-W, H = 34.0, 40.0
+W, H = 36.0, 44.0
 VIA_D, VIA_DRILL, TRK_W, CLR = 0.6, 0.3, 0.3, 0.2
 F = pcbnew.FromMM; T = pcbnew.ToMM
 
@@ -24,8 +24,12 @@ b = pcbnew.LoadBoard(PCB)
 gnd = b.FindNet("GND")
 # đổ đồng GND sát hơn (vẫn >= luật 0.15): giúp mặt phẳng lớp dưới không bị đường B.Cu cắt vụn
 for z in b.Zones():
+    if z.GetNetname() == "VBAT" and not z.GetIsRuleArea():
+        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)   # bỏ mảnh VBAT không nối
+for z in b.Zones():
     if z.GetNetname() == "GND" and not z.GetIsRuleArea():
         z.SetLocalClearance(F(0.15)); z.SetMinThickness(F(0.15)); z.SetThermalReliefGap(F(0.2))
+        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)   # bỏ mảnh GND không nối gì (cả 2 lớp)
 
 def parse_sexpr(txt):
     toks = re.findall(r'\(|\)|"[^"]*"|[^\s()]+', txt); st = [[]]
@@ -275,9 +279,9 @@ def fix_cluster(members, obs):
         c = mmxy(d.GetPosition()); bb = d.GetBoundingBox()
         own = (T(bb.GetLeft())-OX, T(bb.GetTop())-OY, T(bb.GetRight())-OX, T(bb.GetBottom())-OY)
         half = max(own[2]-own[0], own[3]-own[1]) / 2
-        for dist in [half + x for x in (0.5, 0.7, 0.9, 1.2, 1.6, 2.0, 2.5, 3.0)]:
-            for kk in range(32):
-                a = 2*math.pi*kk/32; p = (c[0] + dist*math.cos(a), c[1] + dist*math.sin(a))
+        for dist in [half + x for x in (0.5, 0.7, 0.9, 1.2, 1.6, 2.0, 2.5, 3.0, 3.5, 4.0)]:
+            for kk in range(48):
+                a = 2*math.pi*kk/48; p = (c[0] + dist*math.cos(a), c[1] + dist*math.sin(a))
                 if via_ok(p, obs) and trk_ok(c, p, pcbnew.F_Cu, obs, own):
                     add_via(p); add_trk(c, p, pcbnew.F_Cu)
                     obs[pcbnew.F_Cu].append(("pt", p, VIA_D/2)); obs[pcbnew.B_Cu].append(("pt", p, VIA_D/2))
@@ -296,8 +300,8 @@ def fix_cluster(members, obs):
     return None
 
 for rnd in range(6):
-    if rnd >= 2:       # vòng sau: khe hở bằng luật board (0.15) + biên 0.01, đường nối 0.25mm
-        CLR, TRK_W = 0.16, 0.25
+    if rnd >= 2:       # vòng sau: đường nối mảnh hơn (0.25mm), khe hở giữ 0.2mm (đủ cho net POWER)
+        TRK_W = 0.25
     cl = gnd_clusters()
     if not cl: print(f"GND: mọi cụm đã nối mặt phẳng (vòng {rnd})"); break
     obs = obstacles(); fixed, failed = [], []
@@ -305,6 +309,42 @@ for rnd in range(6):
         r = fix_cluster(members, obs)
         (fixed if r else failed).append(r or [f"{m[2].GetParent().GetReference()}.{m[2].GetNumber()}" for m in members if m[0] == "pad"] or "đảo")
     print(f"vòng {rnd}: {len(cl)} cụm tách; nối thêm {fixed}; chưa nối được {failed}")
+
+# ---- 6. pad GND còn tách: kéo đường mặt trên (thẳng / L / Z) tới via GND thuộc cụm chính
+def connect_to_main(members, width):
+    global TRK_W
+    bad_vias = {(round(T(d[0].x), 3), round(T(d[0].y), 3)) for k, Ls, d in members if k == "via"}
+    vias = [mmxy(t.GetPosition()) for t in b.GetTracks() if t.GetClass() == "PCB_VIA" and t.GetNetCode() == gnd.GetNetCode()
+            and (round(T(t.GetPosition().x), 3), round(T(t.GetPosition().y), 3)) not in bad_vias]
+    obs = obstacles(); old = TRK_W; TRK_W = width
+    try:
+        for k, Ls, pd in members:
+            if k != "pad" or pcbnew.F_Cu not in Ls: continue
+            a = mmxy(pd.GetPosition()); bb = pd.GetBoundingBox()
+            own = (T(bb.GetLeft())-OX, T(bb.GetTop())-OY, T(bb.GetRight())-OX, T(bb.GetBottom())-OY)
+            for v in sorted(vias, key=lambda q: math.hypot(q[0]-a[0], q[1]-a[1])):
+                if math.hypot(v[0]-a[0], v[1]-a[1]) > 7: break
+                paths = [[a, v], [a, (a[0], v[1]), v], [a, (v[0], a[1]), v]]
+                for dd in [x*0.25 for x in range(-12, 13)]:
+                    paths += [[a, (a[0]+dd, a[1]), (a[0]+dd, v[1]), v], [a, (a[0], a[1]+dd), (v[0], a[1]+dd), v]]
+                for P in paths:
+                    if all(trk_ok(P[i], P[i+1], pcbnew.F_Cu, obs, own) for i in range(len(P)-1)):
+                        for i in range(len(P)-1): add_trk(P[i], P[i+1], pcbnew.F_Cu)
+                        return f"{pd.GetParent().GetReference()}.{pd.GetNumber()} -> via {tuple(round(x,2) for x in v)}"
+    finally:
+        TRK_W = old
+    return None
+
+for rnd in range(3):
+    cl = gnd_clusters()
+    if not cl: break
+    res = []
+    for members in cl.values():
+        if not any(k == "pad" for k, _, _ in members): continue
+        heavy = any(k == "pad" and d.GetParent().GetReference().startswith("Q") for k, _, d in members)
+        res.append(connect_to_main(members, 0.4 if heavy else 0.25))
+    print(f"bước 6 vòng {rnd}:", res)
+    if not any(res): break
 
 fill()
 b.Save(PCB)

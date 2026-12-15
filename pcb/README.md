@@ -1,7 +1,7 @@
-# PCB rev A: mạch chính EduDrone Cage (34 × 40mm, 2 lớp, dày 1.0mm)
+# PCB rev A: mạch chính EduDrone Cage (36 × 44mm, 2 lớp, dày 1.0mm)
 
-![Bố trí rev A](../docs/images/pcb_rev_a_placement.png)
-*Trái: bố trí (Fab/courtyard). Giữa: mặt trên, vành ngoài là VBAT, lõi là GND. Phải: mặt dưới GND kín (nhìn lật).*
+![PCB rev A đã đi dây](../docs/images/pcb_rev_a_routed.png)
+*Trái: mặt trên (vành VBAT, lõi GND). Phải: mặt dưới GND (nhìn lật).*
 
 ## Trạng thái
 | Bước | Trạng thái |
@@ -12,8 +12,8 @@
 | Netclass `POWER` 0.8mm gán theo mẫu tên net: `VBAT`, `VSYS`, `VBUS`, `MOT*_N` | ✅ |
 | Đặt 70 footprint (60 JLC lắp, 10 hàn tay/test pad DNP) | ✅ DRC: không chồng courtyard, không vi phạm khoảng cách đồng–mép |
 | Reviewer vòng 2 | ✅ đối chiếu 65 chân U1, symbol↔footprint, mạch nguồn: không có lỗi chặn |
-| **Đi dây** | 🟡 **gần xong**: Freerouting 1.9.0 + `finish_routing.py`. 776 đoạn, 131 via, GND đổ đồng 2 lớp. DRC còn **1 chỗ hở: pad 2 (GND) của C2** (khoanh tím trong `docs/images/pcb_rev_a_routed.png`) |
-| Gerber + CPL cho JLC | ⏳ sau khi đi dây |
+| **Đi dây** | ✅ Freerouting 1.9.0 (GND đi dây như net thường + đổ đồng 2 lớp, cấm via dưới MPU) + `finish_routing.py`. **DRC: 0 chỗ chưa nối, 0 lỗi khoảng cách** |
+| Gerber + khoan + paste + BOM + CPL | ✅ `python3 export_fab.py` → `pcb/fab/` |
 
 ## File
 | File | Vai trò |
@@ -59,13 +59,6 @@ python3 build_pcb.py               # CHÚ Ý: ghi đè edudrone_cage.kicad_pcb, 
 - **MPU-6050 (C24112) đang hết hàng trên LCSC, giá khoảng 12.7 USD.** Kiểm tồn kho trước khi đặt, hoặc cân nhắc đổi IMU (nhớ đổi driver firmware).
 - File CPL xuất sau khi đi dây, bằng plugin JLC hoặc *Fabrication Outputs → Component Placement*, rồi kiểm xoay trong trình xem của JLC.
 
-## Việc còn lại trước khi đặt: nối pad GND của C2 (mở KiCad, khoảng 5 phút)
-1. Mở `edudrone_cage.kicad_pcb` bằng KiCad 7 trở lên, nhấn **B** để đổ lại đồng.
-2. Chọn công cụ đi dây (**X**), bật chế độ *Shove* (Route → Interactive Router Settings → Mode: Shove).
-3. Kéo một đoạn GND 0.25mm từ pad 2 của **C2** (góc trên-trái, cạnh M4) sang pad GND **63 của U1** (góc dưới-trái module), hoặc tới via GND gần nhất. Router sẽ tự đẩy các đường +3V3/MOT4/I2C bên cạnh.
-4. Nhấn **B** lần nữa, chạy *Inspect → Design Rules Checker*: `unconnected_items` phải về 0.
-5. `git push` lên nhánh `pcb-rev-a`. Sau đó chạy `python3 export_fab.py` (hoặc nhắn Claude chạy + Reviewer soát).
-
 ## Đặt hàng (giống KD-GW: PCB + stencil thép, tự lắp; hoặc JLC lắp sẵn)
 Sau khi đi dây xong và DRC sạch:
 ```bash
@@ -77,7 +70,7 @@ Kết quả nằm trong `pcb/fab/`: `EduDrone-Cage-revA-gerber.zip`, `-BOM.csv`,
 | Mục | Chọn |
 |---|---|
 | Base material / Layers | FR-4 / 2 |
-| Kích thước | 34 × 40 mm (tự nhận từ Gerber) |
+| Kích thước | 36 × 44 mm (tự nhận từ Gerber) |
 | PCB Thickness | **1.0 mm** |
 | Surface Finish | **ENIG**: phẳng, dễ hàn QFN-24 0.5mm (MPU) và pad LGA của ESP32-S3-MINI-1. HASL lồi, dễ gây chập/hở |
 | Min via | 0.3 mm khoan / 0.6 mm pad (POWER 0.4/0.8) |
