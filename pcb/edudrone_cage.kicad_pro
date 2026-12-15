@@ -224,7 +224,24 @@
     },
     "net_colors": null,
     "netclass_assignments": null,
-    "netclass_patterns": []
+    "netclass_patterns": [
+      {
+        "netclass": "POWER",
+        "pattern": "VBAT"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "VSYS"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "MOT*_N"
+      }
+    ]
   },
   "pcbnew": {
     "last_paths": {

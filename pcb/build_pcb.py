@@ -72,6 +72,9 @@ def load(fpname):
 
 for p in parts:
     f = load(p.footprint); f.SetReference(p.ref); f.SetValue(str(p.value))
+    lib_, name_ = p.footprint.split(":"); f.SetFPID(pcbnew.LIB_ID(lib_, name_))
+    if getattr(p, "dnp", False):
+        f.SetAttributes(f.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES)
     for pin in p.pins:
         if not pin.nets: continue
         n = pin.nets[0].name
@@ -84,8 +87,6 @@ for p in parts:
             pad.SetNet(net("GND"))
     board.Add(f); fps[p.ref] = (p, f)
 
-for nm in netcodes:
-    if nm in POWER_NETS: netcodes[nm].SetNetClass(pwr) if hasattr(netcodes[nm], "SetNetClass") else None
 
 def nets_of(p): return {pin.nets[0].name for pin in p.pins if pin.nets}
 def find(pred):
@@ -102,29 +103,29 @@ def by_value(v): return find(lambda p: str(p.value) == v)[0]
 def by_net_pin(cls_name, netname):
     return find(lambda p: p.name == cls_name and netname in nets_of(p))[0]
 
-# ---- linh kiện chính
-place("U1", 0, -11.7)                                   # anten (rule-area) thò ra mép trước
-place(find(lambda p: p.name == "MPU-6050")[0], 0, 2.6)  # tâm khối lượng
-place(find(lambda p: "USB_C" in p.name)[0], 0, 16.4)    # miệng cổng ra mép sau
-place(by_value("BATT 1S (BT2.0)"), -9.2, 15.0, 90)
-place(by_value("FLOW (PMW3901+VL53L1X)"), -13.6, -1.3, 90)
-place(by_value("WS2812"), 13.6, 0.5, 270)
-place(by_value("ME6211C33M5G-N"), 3.2, 8.4, 0)
-place(find(lambda p: p.name == "AO3401A")[0], 8.6, 17.4, 0)
-place(find(lambda p: str(p.value) == "B5819W")[0], 7.4, 13.0, 90)
-place(find(lambda p: p.name == "C_Polarized")[0], -4.8, 8.4, 0)
-place(by_value("BOOT"), 5.4, -1.4, 0)
-place(by_value("RST"), -5.4, -1.4, 0)
+# ---- linh kiện chính (ref cố định trong mạch SKiDL)
+place("U1", 0, -11.7)                 # anten (rule-area) thò ra mép trước
+place("U3", 0, 0.0)                   # MPU-6050 ở tâm khung
+place("J2", 0, 16.4)                  # USB-C, miệng ra mép sau
+place("J1", -9.2, 15.0, 90)           # pad pin
+place("J3", -13.6, -1.3, 90)          # cảm biến quang học
+place("J4", 13.6, 0.5, 270)           # WS2812
+place("U2", 3.2, 8.4)                 # LDO
+place("Q5", 8.6, 17.4)                # ideal-diode
+place("D5", 7.4, 13.0, 90)            # VBUS -> VSYS
+place("C100", -4.8, 8.4)              # 220u polymer
+place("SW1", 5.4, -1.4)               # BOOT
+place("SW2", -5.4, -1.4)              # RST
 
-# 4 cụm motor: (pad x,y,rot), (Q x,y), (D x,y,rot)
+# 4 cụm motor: pad J(4+i), Q(i), D(i)
 MOT = {1: ((15.2, -11.0, 90), (11.4, -12.4), (11.4, -9.0, 0)),     # trước-phải
        2: ((15.2, 9.0, 90),   (11.6, 7.0),   (11.4, 10.2, 0)),     # sau-phải
        3: ((-15.2, 9.0, 270), (-11.6, 7.0),  (-11.4, 10.2, 180)),  # sau-trái
        4: ((-15.2, -11.0, 270), (-11.4, -12.4), (-11.4, -9.0, 180))}  # trước-trái
 for i, ((px, py, pr), (qx, qy), (dx, dy, dr)) in MOT.items():
-    place(by_value(f"M{i}"), px, py, pr)
-    place(find(lambda p, i=i: p.name == "AO3400A" and f"MOT{i}_N" in nets_of(p))[0], qx, qy, 90 if px > 0 else 270)
-    place(find(lambda p, i=i: p.name == "D_Schottky" and f"MOT{i}_N" in nets_of(p))[0], dx, dy, dr)
+    place(f"J{4+i}", px, py, pr)
+    place(f"Q{i}", qx, qy, 90 if px > 0 else 270)
+    place(f"D{i}", dx, dy, dr)
 
 # lỗ M2
 for sx in (-1, 1):
@@ -147,7 +148,23 @@ def free(f):
     return True
 
 SIGNAL_SKIP = {"GND", "VBAT", "+3V3", "VSYS"}
+def pad_xy(ref, pad_num=None, netname=None):
+    for pd in fps[ref][1].Pads():
+        if (pad_num and pd.GetNumber() == pad_num) or (netname and pd.GetNetname() == netname):
+            pos = pd.GetPosition(); return (pcbnew.ToMM(pos.x) - OX, pcbnew.ToMM(pos.y) - OY)
+    return None
+
 def anchor_xy(p):
+    near = getattr(p, "near", None)
+    if near and near.startswith("U1:"):
+        x, y = pad_xy("U1", near[3:]); return (x - 1.8 if x < 0 else x + 1.8, y)
+    if near and near.startswith("NET:"):
+        n = near[4:]
+        for ref in sorted(placed):
+            q = fps[ref][0]
+            if q is not None and q.name not in ("R", "C") and n in nets_of(q):
+                xy = pad_xy(ref, netname=n)
+                if xy: return xy
     best = None
     for n in nets_of(p) - SIGNAL_SKIP:
         for ref in sorted(placed):
@@ -159,24 +176,21 @@ def anchor_xy(p):
                         pos = pad.GetPosition(); return (pcbnew.ToMM(pos.x) - OX, pcbnew.ToMM(pos.y) - OY)
                 pos = f.GetPosition(); best = (pcbnew.ToMM(pos.x) - OX, pcbnew.ToMM(pos.y) - OY)
     if best: return best
-    # tụ nguồn có gắn "near" trong mạch
-    near = getattr(p, "near", None)
-    if near == "U1:3":
-        pos = [pd.GetPosition() for pd in fps["U1"][1].Pads() if pd.GetNumber() == "3"][0]
-        return (pcbnew.ToMM(pos.x) - OX - 2.0, pcbnew.ToMM(pos.y) - OY)
-    if near == "MPU": return (0.0, 2.6)
+    if near == "MPU": return (0.0, 0.0)
     if near == "LDO": return (3.2, 8.4)
-    if near == "MOT_F": return (0.0, -1.0)
-    if near == "MOT_R": return (0.0, 6.5)
+    if near == "MOT_F": return (11.0, -5.5)     # giữa 2 cụm motor phải-trước
+    if near == "MOT_R": return (-11.0, 4.0)     # cụm sau-trái
     ns = nets_of(p)
     if "VSYS" in ns: return (3.2, 8.4)
     if "VBAT" in ns: return (-4.8, 8.4)
-    if "+3V3" in ns: return (0.0, 2.0) if "MPU" in str(p.value) else (0.0, -3.0)
+    if "+3V3" in ns: return (0.0, 0.0)
     return (0, 5)
 
 todo = [ref for ref in fps if ref not in placed]
 # ưu tiên: linh kiện có net chung với neo trước
-todo.sort(key=lambda r: (0 if nets_of(fps[r][0]) - SIGNAL_SKIP else 1, r))
+todo.sort(key=lambda r: (0 if str(getattr(fps[r][0], "near", "") or "").startswith("U1:3") else
+                         1 if str(getattr(fps[r][0], "near", "") or "").startswith("U1:") else
+                         2 if nets_of(fps[r][0]) - SIGNAL_SKIP else 3, r))
 fails = []
 for ref in todo:
     p, f = fps[ref]
@@ -192,6 +206,14 @@ for ref in todo:
                 if free(f): ok = True; break
             if ok: break
         if ok: break
+    if not ok:   # dự phòng: quét lưới toàn board, gần neo nhất trước
+        grid = sorted(((x*0.5, y*0.5) for x in range(-34, 35) for y in range(-40, 41)),
+                      key=lambda q: (q[0]-ax)**2 + (q[1]-ay)**2)
+        for x, y in grid:
+            for rot in (0, 90):
+                f.SetPosition(mm(x, y)); f.SetOrientationDegrees(rot)
+                if free(f): ok = True; break
+            if ok: break
     if ok: placed.add(ref)
     else: fails.append(ref)
 
@@ -205,15 +227,22 @@ for ref, (p, f) in fps.items():
         f.Reference().SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.8), pcbnew.FromMM(0.8)))
         f.Reference().SetTextThickness(pcbnew.FromMM(0.12))
 
-# ---- vùng đổ GND 2 lớp
-gnd = net("GND")
-for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
-    z = pcbnew.ZONE(board); z.SetLayer(layer); z.SetNet(gnd)
+# ---- vùng đổ: B.Cu = GND kín; F.Cu = VBAT (ưu tiên 1, chừa vùng MPU) + GND (ưu tiên 0, lấp phần còn lại)
+def zone(layer, netname, poly, prio, hole=None):
+    z = pcbnew.ZONE(board); z.SetLayer(layer); z.SetNet(net(netname)); z.SetAssignedPriority(prio)
     o = z.Outline(); o.NewOutline()
-    for (x, y) in [(-W/2, -H/2), (W/2, -H/2), (W/2, H/2), (-W/2, H/2)]: o.Append(mm(x, y))
+    for (x, y) in poly: o.Append(mm(x, y))
+    if hole:
+        o.NewHole()
+        for (x, y) in hole: o.Append(mm(x, y), 0, 0)
     z.SetMinThickness(pcbnew.FromMM(0.2)); z.SetThermalReliefGap(pcbnew.FromMM(0.3))
-    z.SetThermalReliefSpokeWidth(pcbnew.FromMM(0.4)); z.SetLocalClearance(pcbnew.FromMM(0.25))
-    board.Add(z)
+    z.SetThermalReliefSpokeWidth(pcbnew.FromMM(0.5)); z.SetLocalClearance(pcbnew.FromMM(0.25))
+    board.Add(z); return z
+FULL = [(-W/2, -H/2), (W/2, -H/2), (W/2, H/2), (-W/2, H/2)]
+zone(pcbnew.B_Cu, "GND", FULL, 0)
+zone(pcbnew.F_Cu, "GND", FULL, 0)
+# VBAT: vành ngoài nối pad pin -> 4 cụm motor, chừa lõi giữa (MPU, ESP, mạch tín hiệu)
+zone(pcbnew.F_Cu, "VBAT", FULL, 1, hole=[(-9.0, -19.5), (9.0, -19.5), (9.0, 12.0), (-9.0, 12.0)])
 
 # ---- lụa
 def text(s, x, y, layer, size=1.0, mirror=False):
@@ -227,4 +256,19 @@ for i, (pad, _, _) in MOT.items():
     text(f"M{i}", pad[0] - (2.8 if pad[0] > 0 else -2.8), pad[1] + (3.6 if pad[1] < 0 else -3.6), pcbnew.F_SilkS, 0.8)
 
 board.Save(OUT)
+
+# ---- netclass POWER theo mẫu tên net (KiCad 7 lưu trong .kicad_pro)
+import json
+pro = OUT.replace(".kicad_pcb", ".kicad_pro")
+try: J = json.load(open(pro))
+except Exception: J = {}
+ns = J.setdefault("net_settings", {})
+classes = ns.setdefault("classes", [])
+if not any(c.get("name") == "POWER" for c in classes):
+    classes.append({"name": "POWER", "track_width": 0.8, "clearance": 0.2, "via_diameter": 0.8, "via_drill": 0.4,
+                    "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25, "diff_pair_width": 0.2, "line_style": 0,
+                    "microvia_diameter": 0.3, "microvia_drill": 0.1, "pcb_color": "rgba(0, 0, 0, 0.000)",
+                    "schematic_color": "rgba(0, 0, 0, 0.000)", "wire_width": 6, "bus_width": 12})
+ns["netclass_patterns"] = [{"netclass": "POWER", "pattern": p} for p in ("VBAT", "VSYS", "VBUS", "MOT*_N")]
+json.dump(J, open(pro, "w"), indent=2)
 print("saved", OUT, "parts", len(parts), "unplaced", fails)

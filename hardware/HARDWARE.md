@@ -1,4 +1,4 @@
-# EduDrone Cage v0.2: tài liệu phần cứng (Dev, đã qua Reviewer)
+# EduDrone Cage v0.3: tài liệu phần cứng (Dev, đã qua Reviewer 2 vòng)
 
 Drone 8520 / cánh 65mm có lồng cầu Ø186. Chạy firmware **ESP-Drone** (Espressif), target `esp32s3`, cấu hình phần cứng `TARGET_ESP32_S2_DRONE_V1_2`. Bản này dùng **đúng bảng chân mặc định** của cấu hình đó nên không phải sửa menuconfig phần pin.
 
@@ -40,7 +40,7 @@ Drone 8520 / cánh 65mm có lồng cầu Ø186. Chạy firmware **ESP-Drone** (E
 | ADC pin (VBAT/2) | 2 | |
 | LED xanh dương / đỏ / xanh lá | 7 / 8 / 9 | LED 0603 trạng thái (firmware dùng sẵn) |
 | EXT_IO1 | 1 | Đưa ra pad dự phòng |
-| Buzzer +/− | 39 / 38 | Không gắn buzzer, chỉ để pad (motor tự kêu bíp được) |
+| Buzzer +/− | 39 / 38 | Không gắn buzzer, chỉ có test pad TP4/TP5 (motor tự kêu bíp được) |
 | WS2812 data | 13 | **Ngoài ESP-Drone**, viết driver riêng cho LED show |
 | USB D− / D+ | 19 / 20 | USB-Serial-JTAG có sẵn trong chip, không cần CH340 |
 | BOOT | 0 | Nút nhấn xuống GND |
@@ -57,10 +57,10 @@ Hai chân tránh dùng: GPIO45/46 (strapping VDD_SPI / boot) và GPIO26–32 (fl
 ### 3.1 Nguồn
 - **J1: giắc BT2.0** (hoặc chỉ để pad hàn dây pin trực tiếp). **Không dùng JST-PH 2.0**: giắc này chịu khoảng 2A, trong khi drone treo đã kéo khoảng 5A, đỉnh 8–10A.
 - **Bus VBAT/GND chung:** dùng đổ đồng cả 2 lớp nối bằng nhiều via, hoặc đường rộng ≥ 3mm. Nhánh riêng từng motor rộng ≥ 0.8mm.
-- **C_bulk:** 1× 220µF 6.3V polymer (case B/7343, đặt sát 4 motor) + 2× 10µF 0805 gần mỗi cặp motor. Đây là tụ chống sụt áp khi motor đổi ga đột ngột.
+- **C100:** 1× 220µF 6.3V polymer (case B, EIA-3528; đặt trên đường VBAT) + 2× 10µF 0805 gần mỗi cặp motor. Đây là tụ chống sụt áp khi motor đổi ga đột ngột.
 - **Q5 AO3401** (P-MOSFET SOT-23) làm ideal-diode cho nhánh pin → VSYS: drain = VBAT, source = VSYS (diode thân hướng VBAT → VSYS). **Gate nối thẳng VBUS**, thêm 100k kéo xuống GND, **không dùng cầu chia**. Cắm USB: Vg = 5V > Vs ≈ 4.65V nên PMOS tắt, diode thân bị phân cực ngược, pin không bị nạp ngược. Rút USB: gate về 0V nên PMOS dẫn.
   > *v0.1 dùng cầu chia 100k/100k nên gate chỉ ≈ 2.5V, Vgs ≈ −2.1V, PMOS vẫn dẫn. Hậu quả: USB nạp thẳng vào LiPo không qua mạch sạc, và motor quay được khi chỉ cắm USB. Đã sửa.*
-- **D5 B5819W:** VBUS → VSYS.
+- **D5 B5819W:** VBUS → VSYS. **C4 4.7µF** trên VBUS sát cổng USB.
 - **U2 ME6211C33M5G** (SOT-23-5, 500mA): VSYS → 3V3. **10µF vào + 22µF trên VSYS**, 10µF + 100nF ra. EN nối VIN. Lúc WiFi phát (~350mA), dropout khoảng 0.25–0.3V, nên khi VBAT có tải tụt dưới ~3.3V thì 3V3 sẽ xuống dưới 3.0V.
 - **Đo pin:** 100k/100k từ VBAT, 100nF ở GPIO2.
 - Bật cờ **brownout 2.7V** trong sdkconfig. Firmware cần **cắt motor có kiểm soát** trước khi ESP bị reset (xem §7).
@@ -118,23 +118,26 @@ Hai chân tránh dùng: GPIO45/46 (strapping VDD_SPI / boot) và GPIO26–32 (fl
 | LED1–3 | LED B/R/G | — | 0603 | 3 |
 | J1 | Cổng pin | **BT2.0** hoặc pad hàn | — | 1 |
 | J2 | USB-C 16P | TYPE-C-31-M-12 hoặc tương đương | SMD | 1 |
-| J3 | Cổng board cảm biến quang học | SH 1.0 8P | SMD | 1 |
-| J4 | Header LED WS2812 | 3 pad / SH 1.0 3P | — | 1 |
+| J3 | Cổng board cảm biến quang học | SH 1.0 8P đứng (BM08B-SRSS-TB) | SMD | 1 |
+| J4 | Header LED WS2812 | SH 1.0 3P đứng (BM03B-SRSS-TB) | SMD | 1 |
+| J5–J8 | Pad hàn dây motor M1–M4 | pad Arden, hàn tay | — | 4 |
+| TP1–TP5 | Test pad EXT_IO1, U0TXD, U0RXD, BUZ+, BUZ− | — | — | 5 |
 | SW1, SW2 | BOOT, RST | Nút 3×4 SMD | — | 2 |
-| C | 220µF 6.3V polymer | — | 7343 | 1 |
-| C | 10µF | — | 0805 | 5 |
-| C | 22µF (VSYS) | — | 0805 | 1 |
+| C100 | 220µF 6.3V polymer | — | 3528 (case B) | 1 |
+| C | 10µF 16V | — | 0805 | 5 |
+| C | 22µF 10V (VSYS) | — | 0805 | 1 |
+| C4 | 4.7µF 10V (VBUS) | — | 0603 | 1 |
 | C | 1µF (EN) | — | 0603 | 1 |
 | C | 100nF | — | 0402 | 7 |
 | C | 10nF, 2.2nF | — | 0402 | 1 + 1 |
-| R | 10k (gate × 4, EN) | — | 0402 | 5 |
+| R | 10k (gate × 4, EN, kéo lên GPIO0) | — | 0402 | 6 |
 | R | 100k (chia áp × 2, gate PMOS kéo xuống × 1) | — | 0402 | 3 |
 | R | 100Ω gate | — | 0402 | 4 |
 | R | 4.7k pull-up I2C | — | 0402 | 4 |
 | R | 5.1k CC | — | 0402 | 2 |
 | R | 1k LED, 33Ω DIN | — | 0402 | 3 + 1 |
 
-Tổng khoảng **60 linh kiện**, 0402 trở lên, phù hợp JLC PCBA lắp mặt trên. Mã LCSC sẽ khớp khi xuất BOM từ KiCad, chưa điền ở đây để tránh ghi sai mã.
+JLC lắp **60 linh kiện**, tất cả ở mặt trên. Pad pin, pad motor và test pad là hàn tay (DNP). Mã LCSC của 7 linh kiện chính đã kiểm trên trang LCSC/JLC, xem `pcb/bom.csv`. Các linh kiện thụ động điền bằng BOM Tool của JLC. **MPU-6050 (C24112) đang hết hàng trên LCSC, giá khoảng 12.7 USD**, cần nguồn khác hoặc cân nhắc đổi IMU.
 
 **Mua ngoài:** 4× motor coreless 8520 (2 CW + 2 CCW, dây đỏ-xanh / trắng-đen), 4× cánh 65mm (2A + 2B, trục 0.8mm), pin LiPo 1S 550mAh **≥ 20C** ~60×17×8.5mm giắc **BT2.0**, dây velcro 10mm, module PMW3901 + VL53L1X, 4× ống đệm cao su M2, 6× vít M2×6.
 
