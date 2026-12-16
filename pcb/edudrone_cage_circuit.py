@@ -135,7 +135,7 @@ SDA1, SCL1 = Net("I2C1_SDA"), Net("I2C1_SCL")
 U1[f"GPIO{37}"] += MISO; U1[f"GPIO{35}"] += MOSI; U1[f"GPIO{36}"] += SCK; U1[f"GPIO{34}"] += CS0; U1[f"GPIO{40}"] += SDA1; U1[f"GPIO{41}"] += SCL1
 J3 = Part("Connector_Generic", "Conn_01x08", value="FLOW (PMW3901+VL53L1X)", ref="J3", tag="J3",
           footprint="Connector_JST:JST_SH_BM08B-SRSS-TB_1x08-1MP_P1.00mm_Vertical")
-J3[1:8] += V3, GND, MISO, MOSI, SCK, CS0, SDA1, SCL1
+J3[1:8] += GND, V3, MISO, MOSI, SCK, CS0, SDA1, SCL1     # GND ở chân 1, sát pad MP (GND)
 if "MP" in [p.num for p in J3.pins]: J3["MP"] += GND
 R("4.7k", V3, SDA1); R("4.7k", V3, SCL1)
 

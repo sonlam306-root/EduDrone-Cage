@@ -46,7 +46,7 @@ def import_ses(path):
     res = next(x for x in routes if isinstance(x, list) and x[0] == "resolution")
     k = {"um": 1e-3, "mm": 1.0, "mil": 0.0254}[res[1]] / float(res[2])     # đơn vị -> mm
     net_out = next(x for x in routes if isinstance(x, list) and x[0] == "network_out")
-    LAYER = {"F.Cu": pcbnew.F_Cu, "B.Cu": pcbnew.B_Cu}
+    LAYER = {"F.Cu": pcbnew.F_Cu, "In1.Cu": pcbnew.In1_Cu, "In2.Cu": pcbnew.In2_Cu, "B.Cu": pcbnew.B_Cu}
     nt = nv = 0
     for n in net_out[1:]:
         net = b.FindNet(n[1])
@@ -64,7 +64,7 @@ def import_ses(path):
     print(f"nạp SES: {nt} đoạn đường, {nv} via")
 
 if len(sys.argv) > 1:
-    for t in list(b.GetTracks()): b.Remove(t)     # nạp lại từ đầu
+    for t in list(b.GetTracks()): b.Delete(t)     # nạp lại từ đầu (Delete, không Remove: tránh hỏng bộ nhớ SWIG)
     import_ses(sys.argv[1])
 
 def seg_dist(p, a, c):
@@ -121,9 +121,14 @@ for fp in b.GetFootprints():
 u3 = b.FindFootprintByReference("U3").GetBoundingBox()
 keep.append((T(u3.GetLeft())-OX-0.3, T(u3.GetTop())-OY-0.3, T(u3.GetRight())-OX+0.3, T(u3.GetBottom())-OY+0.3))
 
+ALL_PADS = []
+for _fp in b.GetFootprints():
+    for _pd in _fp.Pads():
+        _bb = _pd.GetBoundingBox(); ALL_PADS.append((T(_bb.GetLeft())-OX, T(_bb.GetTop())-OY, T(_bb.GetRight())-OX, T(_bb.GetBottom())-OY))
 def via_ok(p, obs):
     if abs(p[0]) > W/2 - 1.0 or abs(p[1]) > H/2 - 1.0: return False
     if any(box_dist(p, k) == 0 for k in keep): return False
+    if any(box_dist(p, k) < VIA_D/2 + 0.1 for k in ALL_PADS): return False      # không via-trên-pad (kể cả cùng net)
     r = VIA_D/2 + CLR
     for L in obs:
         for kind, d, w in obs[L]:
@@ -299,7 +304,8 @@ def fix_cluster(members, obs):
                     return "đảo"
     return None
 
-for rnd in range(6):
+FOUR = b.GetCopperLayerCount() >= 4      # 4 lớp: GND/VBAT là mặt phẳng trong, bỏ các bước vá kiểu 2 lớp
+for rnd in (range(0) if FOUR else range(6)):
     if rnd >= 2:       # vòng sau: đường nối mảnh hơn (0.25mm), khe hở giữ 0.2mm (đủ cho net POWER)
         TRK_W = 0.25
     cl = gnd_clusters()
@@ -335,7 +341,7 @@ def connect_to_main(members, width):
         TRK_W = old
     return None
 
-for rnd in range(3):
+for rnd in (range(0) if FOUR else range(3)):
     cl = gnd_clusters()
     if not cl: break
     res = []
@@ -345,6 +351,183 @@ for rnd in range(3):
         res.append(connect_to_main(members, 0.4 if heavy else 0.25))
     print(f"bước 6 vòng {rnd}:", res)
     if not any(res): break
+
+# ---- 7. gia cố pad dòng lớn: nhiều via song song xuống mặt phẳng + nối liền (solid) vào đổ đồng
+HEAVY = [("J1", "1", 6), ("J1", "2", 6),                           # pad pin: VBAT / GND
+         ("Q1", "2", 4), ("Q2", "2", 4), ("Q3", "2", 4), ("Q4", "2", 4),   # source MOSFET -> GND
+         ("C100", "1", 2), ("C100", "2", 2), ("C6", "1", 1), ("C6", "2", 1), ("C7", "1", 1), ("C7", "2", 1)]
+def reinforce():
+    global TRK_W
+    obs = obstacles(); added = {}
+    old = TRK_W; TRK_W = 0.6
+    for ref, num, n in HEAVY:
+        fp = b.FindFootprintByReference(ref)
+        if fp is None: continue
+        pd = [p for p in fp.Pads() if p.GetNumber() == num][0]
+        pd.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+        netc = pd.GetNet(); c = mmxy(pd.GetPosition()); bb = pd.GetBoundingBox()
+        own = (T(bb.GetLeft())-OX, T(bb.GetTop())-OY, T(bb.GetRight())-OX, T(bb.GetBottom())-OY)
+        half = max(own[2]-own[0], own[3]-own[1]) / 2
+        # vật cản cho net này: mọi đồng khác net (tính lại vì obstacles() mặc định bỏ net GND)
+        o2 = {L: [x for x in obs[L]] for L in obs}
+        if netc.GetNetCode() != gnd.GetNetCode():
+            for t in b.GetTracks():
+                if t.GetNetCode() == gnd.GetNetCode():
+                    if t.GetClass() == "PCB_VIA":
+                        for L in o2: o2[L].append(("pt", mmxy(t.GetPosition()), T(t.GetWidth())/2))
+                    elif t.GetLayer() in o2: o2[t.GetLayer()].append(("seg", (mmxy(t.GetStart()), mmxy(t.GetEnd())), T(t.GetWidth())/2))
+            for f2 in b.GetFootprints():
+                for p2 in f2.Pads():
+                    if p2.GetNetCode() == gnd.GetNetCode():
+                        bb2 = p2.GetBoundingBox(); box = (T(bb2.GetLeft())-OX, T(bb2.GetTop())-OY, T(bb2.GetRight())-OX, T(bb2.GetBottom())-OY)
+                        for L in o2:
+                            if p2.IsOnLayer(L): o2[L].append(("box", box, 0.0))
+        k = 0
+        for dist in [half + x for x in (0.6, 0.9, 1.3, 1.8)]:
+            for kk in range(24):
+                if k >= n: break
+                a = 2*math.pi*kk/24; p = (c[0] + dist*math.cos(a), c[1] + dist*math.sin(a))
+                if via_ok(p, o2) and trk_ok(c, p, pcbnew.F_Cu, o2, own):
+                    v = pcbnew.PCB_VIA(b); v.SetPosition(pcbnew.VECTOR2I(F(p[0]+OX), F(p[1]+OY)))
+                    v.SetWidth(F(VIA_D)); v.SetDrill(F(VIA_DRILL)); v.SetNet(netc); v.SetViaType(pcbnew.VIATYPE_THROUGH); b.Add(v)
+                    t = pcbnew.PCB_TRACK(b); t.SetStart(pcbnew.VECTOR2I(F(c[0]+OX), F(c[1]+OY))); t.SetEnd(pcbnew.VECTOR2I(F(p[0]+OX), F(p[1]+OY)))
+                    t.SetWidth(F(TRK_W)); t.SetLayer(pcbnew.F_Cu); t.SetNet(netc); b.Add(t)
+                    for L in obs: obs[L].append(("pt", p, VIA_D/2))
+                    for L in o2: o2[L].append(("pt", p, VIA_D/2))
+                    obs[pcbnew.F_Cu].append(("seg", (c, p), TRK_W/2)); k += 1
+            if k >= n: break
+        added[f"{ref}.{num}"] = f"{k}/{n}"
+    TRK_W = old
+    return added
+def plane_fanout(netname):
+    """4 lớp: mọi cụm (pad + đường ngoài) của net mặt phẳng phải có ít nhất 1 via xuống lớp trong."""
+    global TRK_W
+    NET = b.FindNet(netname); NC = NET.GetNetCode()
+    pads = [p for f2 in b.GetFootprints() for p in f2.Pads() if p.GetNetCode() == NC]
+    trs = [t for t in b.GetTracks() if t.GetNetCode() == NC]
+    items = [("p", p) for p in pads] + [("t", t) for t in trs]
+    par = list(range(len(items)))
+    def fd(i):
+        while par[i] != i: par[i] = par[par[i]]; i = par[i]
+        return i
+    def ends(o): return [o.GetPosition()] if o.GetClass() == "PCB_VIA" else [o.GetStart(), o.GetEnd()]
+    for i in range(len(items)):
+        for j in range(i+1, len(items)):
+            (ka, a), (kc, c) = items[i], items[j]
+            if ka == "p" and kc == "p": hit = False
+            elif ka == "p": hit = any(a.HitTest(q) for q in ends(c))
+            elif kc == "p": hit = any(c.HitTest(q) for q in ends(a))
+            else:
+                tol = F(0.02) + (a.GetWidth()//2 if a.GetClass() == "PCB_VIA" else 0) + (c.GetWidth()//2 if c.GetClass() == "PCB_VIA" else 0)
+                hit = any((q.x-r.x)**2 + (q.y-r.y)**2 <= tol*tol for q in ends(a) for r in ends(c))
+            if hit and fd(i) != fd(j): par[fd(i)] = fd(j)
+    has_via = {fd(i) for i, (k, o) in enumerate(items) if k == "t" and o.GetClass() == "PCB_VIA"}
+    has_pth = {fd(i) for i, (k, o) in enumerate(items) if k == "p" and o.GetAttribute() == pcbnew.PAD_ATTRIB_PTH}
+    todo = {}
+    for i, (k, o) in enumerate(items):
+        r = fd(i)
+        if k == "p" and r not in has_via and r not in has_pth: todo.setdefault(r, []).append(o)
+    obs = obstacles()
+    if NC != gnd.GetNetCode():      # với VBAT: GND cũng là vật cản
+        for t in b.GetTracks():
+            if t.GetNetCode() == gnd.GetNetCode():
+                if t.GetClass() == "PCB_VIA":
+                    for L in obs: obs[L].append(("pt", mmxy(t.GetPosition()), T(t.GetWidth())/2))
+                elif t.GetLayer() in obs: obs[t.GetLayer()].append(("seg", (mmxy(t.GetStart()), mmxy(t.GetEnd())), T(t.GetWidth())/2))
+        for f2 in b.GetFootprints():
+            for p2 in f2.Pads():
+                if p2.GetNetCode() == gnd.GetNetCode():
+                    bb2 = p2.GetBoundingBox(); box = (T(bb2.GetLeft())-OX, T(bb2.GetTop())-OY, T(bb2.GetRight())-OX, T(bb2.GetBottom())-OY)
+                    for L in obs:
+                        if p2.IsOnLayer(L): obs[L].append(("box", box, 0.0))
+    # bỏ chính đồng của net này khỏi vật cản (đã loại GND trong obstacles(); với VBAT thì loại VBAT)
+    if NC != gnd.GetNetCode():
+        mine = set()
+        for p in pads:
+            bb = p.GetBoundingBox(); mine.add((T(bb.GetLeft())-OX, T(bb.GetTop())-OY, T(bb.GetRight())-OX, T(bb.GetBottom())-OY))
+        for L in obs: obs[L] = [o for o in obs[L] if not (o[0] == "box" and o[1] in mine)]
+        segs_mine = {(mmxy(t.GetStart()), mmxy(t.GetEnd())) for t in trs if t.GetClass() != "PCB_VIA"}
+        pts_mine = {mmxy(t.GetPosition()) for t in trs if t.GetClass() == "PCB_VIA"}
+        for L in obs: obs[L] = [o for o in obs[L] if not ((o[0] == "seg" and o[1] in segs_mine) or (o[0] == "pt" and o[1] in pts_mine))]
+    old = TRK_W; TRK_W = 0.4; done, fail = [], []
+    for r, plist in todo.items():
+        ok = False
+        for pd in plist:
+            c = mmxy(pd.GetPosition()); bb = pd.GetBoundingBox()
+            own = (T(bb.GetLeft())-OX, T(bb.GetTop())-OY, T(bb.GetRight())-OX, T(bb.GetBottom())-OY)
+            half = max(own[2]-own[0], own[3]-own[1]) / 2
+            for dist in [half + x for x in (0.5, 0.7, 0.9, 1.2, 1.6, 2.0, 2.5)]:
+                for kk in range(32):
+                    a = 2*math.pi*kk/32; p = (c[0] + dist*math.cos(a), c[1] + dist*math.sin(a))
+                    if via_ok(p, obs) and trk_ok(c, p, pcbnew.F_Cu, obs, own):
+                        v = pcbnew.PCB_VIA(b); v.SetPosition(pcbnew.VECTOR2I(F(p[0]+OX), F(p[1]+OY)))
+                        v.SetWidth(F(VIA_D)); v.SetDrill(F(VIA_DRILL)); v.SetNet(NET); v.SetViaType(pcbnew.VIATYPE_THROUGH); b.Add(v)
+                        t = pcbnew.PCB_TRACK(b); t.SetStart(pcbnew.VECTOR2I(F(c[0]+OX), F(c[1]+OY))); t.SetEnd(pcbnew.VECTOR2I(F(p[0]+OX), F(p[1]+OY)))
+                        t.SetWidth(F(TRK_W)); t.SetLayer(pcbnew.F_Cu); t.SetNet(NET); b.Add(t)
+                        for L in obs: obs[L].append(("pt", p, VIA_D/2))
+                        obs[pcbnew.F_Cu].append(("seg", (c, p), TRK_W/2))
+                        ok = True; break
+                if ok: break
+            if ok: done.append(f"{pd.GetParent().GetReference()}.{pd.GetNumber()}"); break
+        if not ok:   # thử đường gấp khúc: pad -> góc -> via (vết 0.25)
+            TRK_W = 0.25
+            for pd in plist:
+                c = mmxy(pd.GetPosition()); bb = pd.GetBoundingBox()
+                own = (T(bb.GetLeft())-OX, T(bb.GetTop())-OY, T(bb.GetRight())-OX, T(bb.GetBottom())-OY)
+                cands = []
+                for i in range(-14, 15):
+                    for j in range(-14, 15):
+                        q = (c[0] + i*0.25, c[1] + j*0.25)
+                        for (u, w) in ((q[0], c[1]), (c[0], q[1])):
+                            cands.append((math.hypot(u-c[0], w-c[1]) + math.hypot(q[0]-u, q[1]-w), (u, w), q))
+                cands.sort()
+                for _, k, q in cands:
+                    if math.hypot(q[0]-c[0], q[1]-c[1]) < 0.6: continue
+                    if via_ok(q, obs) and trk_ok(c, k, pcbnew.F_Cu, obs, own) and trk_ok(k, q, pcbnew.F_Cu, obs, own):
+                        v = pcbnew.PCB_VIA(b); v.SetPosition(pcbnew.VECTOR2I(F(q[0]+OX), F(q[1]+OY)))
+                        v.SetWidth(F(VIA_D)); v.SetDrill(F(VIA_DRILL)); v.SetNet(NET); v.SetViaType(pcbnew.VIATYPE_THROUGH); b.Add(v)
+                        for a1, a2 in ((c, k), (k, q)):
+                            if math.hypot(a2[0]-a1[0], a2[1]-a1[1]) < 1e-3: continue
+                            t = pcbnew.PCB_TRACK(b); t.SetStart(pcbnew.VECTOR2I(F(a1[0]+OX), F(a1[1]+OY))); t.SetEnd(pcbnew.VECTOR2I(F(a2[0]+OX), F(a2[1]+OY)))
+                            t.SetWidth(F(TRK_W)); t.SetLayer(pcbnew.F_Cu); t.SetNet(NET); b.Add(t)
+                            obs[pcbnew.F_Cu].append(("seg", (a1, a2), TRK_W/2))
+                        for L in obs: obs[L].append(("pt", q, VIA_D/2))
+                        ok = True; break
+                if ok: done.append(f"{pd.GetParent().GetReference()}.{pd.GetNumber()}(L)"); break
+            TRK_W = 0.4
+        if not ok: fail.append([f"{p.GetParent().GetReference()}.{p.GetNumber()}" for p in plist])
+    TRK_W = old
+    return done, fail
+
+def wire_pad_vias():
+    """Pad hàn dây motor J5–J8 (1.4x2.4, hàn tay): đặt 2 via ngay trong pad (+) xuống mặt phẳng VBAT.
+    Ngoại lệ có chủ ý của luật 'không via-trên-pad': pad này không dán thiếc qua stencil, dây được hàn tay."""
+    out = {}
+    for ref in ("J5", "J6", "J7", "J8"):
+        fp = b.FindFootprintByReference(ref)
+        if fp is None: continue
+        pd = [p for p in fp.Pads() if p.GetNumber() == "1"][0]
+        c = pd.GetPosition(); sz = pd.GetSize(); ang = pd.GetOrientation().AsDegrees() % 180
+        longy = (sz.y > sz.x) != (abs(ang - 90) < 1)          # trục dài theo y?
+        n = 0
+        for off in (-0.55, 0.55):
+            dx, dy = (0, F(off)) if longy else (F(off), 0)
+            v = pcbnew.PCB_VIA(b); v.SetPosition(pcbnew.VECTOR2I(c.x+dx, c.y+dy))
+            v.SetWidth(F(VIA_D)); v.SetDrill(F(VIA_DRILL)); v.SetNet(pd.GetNet()); v.SetViaType(pcbnew.VIATYPE_THROUGH); b.Add(v); n += 1
+        pd.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+        out[ref] = n
+    return out
+
+if FOUR:
+    # U3 (MPU-6050): chân AD0/FSYNC/CLKIN chỉ buộc mức GND, dưới U3 cấm via -> nối đặc với vùng đồng (không nan nhiệt)
+    for _p in b.FindFootprintByReference("U3").Pads():
+        if _p.GetNetname() == "GND" and _p.GetNumber() != "25": _p.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+    for _r in ("J5", "J6", "J7", "J8"):        # via trong pad đã đặt ở prefanout.py; chỉ cần nối đặc với vùng đồng
+        _f = b.FindFootprintByReference(_r)
+        if _f: [p.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL) for p in _f.Pads() if p.GetNumber() == "1"]
+    for nn in ("VBAT", "GND"):
+        d_, f_ = plane_fanout(nn); print(f"fanout {nn}: thêm via cho {d_}; không được: {f_}")
+    print("gia cố via:", reinforce())
 
 fill()
 b.Save(PCB)

@@ -6,7 +6,7 @@ Xuất hồ sơ sản xuất JLC cho EduDrone Cage từ board ĐÃ ĐI DÂY.
     python3 export_fab.py --force    # xuất dù board chưa đi dây xong (chỉ để thử, KHÔNG đặt hàng)
 
 Kết quả trong pcb/fab/:
-  gerber/                     Gerber 2 lớp + mask + silk + paste (dùng làm stencil) + viền + khoan Excellon
+  gerber/                     Gerber 4 lớp (F.Cu / In1.Cu GND / In2.Cu VBAT / B.Cu) + mask + silk + paste (dùng làm stencil) + viền + khoan Excellon
   EduDrone-Cage-revA-gerber.zip   tải lên JLC (PCB + stencil)
   EduDrone-Cage-revA-BOM.csv      BOM JLC PCBA (Comment, Designator, Footprint, LCSC Part #), đã loại DNP
   EduDrone-Cage-revA-CPL.csv      CPL JLC (Designator, Mid X, Mid Y, Layer, Rotation), đã loại DNP
@@ -41,7 +41,7 @@ board.Save(FILLED)       # bản đã đổ đồng để vẽ Gerber
 
 # ---- 2. Gerber + khoan
 shutil.rmtree(GER, ignore_errors=True); os.makedirs(GER)
-layers = "F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
+layers = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
 run = lambda *a: subprocess.run(a, check=True, capture_output=True, text=True)
 run("kicad-cli", "pcb", "export", "gerbers", "-o", GER + "/", "-l", layers, "--subtract-soldermask", FILLED)
 run("kicad-cli", "pcb", "export", "drill", "-o", GER + "/", "--format", "excellon", "--drill-origin", "absolute",
@@ -65,12 +65,12 @@ for f in fps:
 with open(os.path.join(OUT, f"{NAME}-BOM.csv"), "w", newline="") as fh:
     w = csv.writer(fh); w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
     for (c, fp), refs in groups.items(): w.writerow([c, ",".join(refs), fp, LCSC.get(c, "")])
-ox, oy = pcbnew.FromMM(100), pcbnew.FromMM(100)      # gốc CPL = tâm PCB
+# gốc CPL = gốc toạ độ của Gerber (toạ độ tuyệt đối của trang, trục Y lật lên) -> JLC khớp CPL với Gerber không lệch
 with open(os.path.join(OUT, f"{NAME}-CPL.csv"), "w", newline="") as fh:
     w = csv.writer(fh); w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
     for f in fps:
         p = f.GetPosition()
-        w.writerow([f.GetReference(), f"{pcbnew.ToMM(p.x - ox):.3f}mm", f"{-pcbnew.ToMM(p.y - oy):.3f}mm",
+        w.writerow([f.GetReference(), f"{pcbnew.ToMM(p.x):.3f}mm", f"{-pcbnew.ToMM(p.y):.3f}mm",
                     "Bottom" if f.IsFlipped() else "Top", f"{f.GetOrientationDegrees() % 360:.0f}"])
 print("Xong:", OUT, "| gerber:", len(os.listdir(GER)), "file | BOM:", len(groups), "dòng | CPL:", len(fps), "linh kiện")
 if FORCE and blocking: print("CẢNH BÁO: xuất với --force trên board chưa đạt DRC, KHÔNG dùng để đặt hàng.")

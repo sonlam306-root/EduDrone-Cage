@@ -10,3 +10,5 @@ __pycache__/
 *_sklib.py
 skidl_REPL.*
 pcb/fab/
+*.filled.*
+logs/

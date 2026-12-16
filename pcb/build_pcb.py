@@ -29,7 +29,8 @@ def mm(x, y): return pcbnew.VECTOR2I(pcbnew.FromMM(OX + x), pcbnew.FromMM(OY + y
 
 board = pcbnew.BOARD()
 ds = board.GetDesignSettings()
-ds.SetCopperLayerCount(2)
+board.SetCopperLayerCount(4)          # 4 lớp: F.Cu tín hiệu | In1 GND | In2 VBAT | B.Cu tín hiệu
+ds.SetCopperLayerCount(4)
 ds.m_TrackMinWidth = pcbnew.FromMM(0.127)
 ds.m_MinClearance = pcbnew.FromMM(0.127)
 ds.m_ViasMinSize = pcbnew.FromMM(0.45)
@@ -110,11 +111,12 @@ place("J2", 0, 18.4)                  # USB-C, miệng ra mép sau
 place("J1", -8.8, 17.0, 90)           # pad pin
 place("J3", -15.4, -0.6, 90)          # cảm biến quang học
 place("J4", 15.4, 0.5, 270)           # WS2812
-place("U2", 3.2, 9.6)                 # LDO
+place("U2", 5.6, 6.8)                 # LDO
 place("Q5", 8.6, 19.2)                # ideal-diode
-place("D5", 7.4, 14.8, 90)            # VBUS -> VSYS
-place("C100", -4.8, 9.6)              # 220u polymer
+place("D5", 7.6, 13.4, 90)            # VBUS -> VSYS
+place("C100", -6.2, 6.8)              # 220u polymer
 place("SW1", 5.4, -3.8)               # BOOT
+place("C2", -9.7, -20.5)              # 10u 3V3: sát chân 3 (3V3) của U1, cạnh C1 100n
 place("SW2", -5.4, -3.8, 180)          # RST (xoay: pad GND quay về U1.63)
 
 # 4 cụm motor: pad J(4+i), Q(i), D(i)
@@ -177,12 +179,12 @@ def anchor_xy(p):
                 pos = f.GetPosition(); best = (pcbnew.ToMM(pos.x) - OX, pcbnew.ToMM(pos.y) - OY)
     if best: return best
     if near == "MPU": return (0.0, 0.0)
-    if near == "LDO": return (3.2, 9.6)
-    if near == "MOT_F": return (12.0, -6.0)     # giữa 2 cụm motor phải-trước
-    if near == "MOT_R": return (-12.0, 4.5)     # cụm sau-trái
+    if near == "LDO": return (5.6, 6.8)
+    if near == "MOT_F": return (13.0, -15.5)     # giữa 2 cụm motor phải-trước
+    if near == "MOT_R": return (-13.0, 13.5)     # cụm sau-trái
     ns = nets_of(p)
-    if "VSYS" in ns: return (3.2, 9.6)
-    if "VBAT" in ns: return (-4.8, 9.6)
+    if "VSYS" in ns: return (5.6, 6.8)
+    if "VBAT" in ns: return (-6.2, 6.8)
     if "+3V3" in ns: return (0.0, 0.0)
     return (0, 5)
 
@@ -227,7 +229,7 @@ for ref, (p, f) in fps.items():
         f.Reference().SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.8), pcbnew.FromMM(0.8)))
         f.Reference().SetTextThickness(pcbnew.FromMM(0.12))
 
-# ---- vùng đổ: B.Cu = GND kín; F.Cu = VBAT (ưu tiên 1, chừa vùng MPU) + GND (ưu tiên 0, lấp phần còn lại)
+# ---- vùng đổ (4 lớp): In1 = GND, In2 = VBAT, F/B = GND lấp chỗ trống
 def zone(layer, netname, poly, prio, hole=None):
     z = pcbnew.ZONE(board); z.SetLayer(layer); z.SetNet(net(netname)); z.SetAssignedPriority(prio)
     o = z.Outline(); o.NewOutline()
@@ -239,11 +241,27 @@ def zone(layer, netname, poly, prio, hole=None):
     z.SetThermalReliefSpokeWidth(pcbnew.FromMM(0.5)); z.SetLocalClearance(pcbnew.FromMM(0.25))
     board.Add(z); return z
 FULL = [(-W/2, -H/2), (W/2, -H/2), (W/2, H/2), (-W/2, H/2)]
-zone(pcbnew.B_Cu, "GND", FULL, 0)
-gz_top = zone(pcbnew.F_Cu, "GND", FULL, 0)
-gz_top.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)   # bỏ mảnh GND mặt trên không nối
-# VBAT: vành ngoài nối pad pin -> 4 cụm motor, chừa lõi giữa (MPU, ESP, mạch tín hiệu)
-zone(pcbnew.F_Cu, "VBAT", FULL, 1, hole=[(-9.5, -21.5), (9.5, -21.5), (9.5, 13.5), (-9.5, 13.5)])
+zone(pcbnew.In1_Cu, "GND", FULL, 0)                  # mặt phẳng GND liền (không đi dây)
+zone(pcbnew.In2_Cu, "VBAT", FULL, 0)                 # mặt phẳng VBAT liền (không đi dây)
+for L in (pcbnew.F_Cu, pcbnew.B_Cu):                 # lớp ngoài: đổ GND lấp chỗ trống
+    zone(L, "GND", FULL, 0).SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+
+# ---- vùng cấm (mọi lớp đồng): Ø5.0 quanh 4 lỗ vít M2 (đầu vít/cột khung) + dải anten trên board
+def keepout(poly):
+    z = pcbnew.ZONE(board); z.SetIsRuleArea(True)
+    ls = pcbnew.LSET()
+    for L in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu): ls.AddLayer(L)
+    z.SetLayerSet(ls)
+    z.SetDoNotAllowCopperPour(True); z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True)
+    z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
+    o = z.Outline(); o.NewOutline()
+    for (x, y) in poly: o.Append(mm(x, y))
+    board.Add(z)
+for sx in (-1, 1):
+    for sy in (-1, 1):
+        cx, cy = sx*HOLE_DX/2, sy*HOLE_DY/2
+        keepout([(cx + 2.5*math.cos(k*math.pi/16), cy + 2.5*math.sin(k*math.pi/16)) for k in range(32)])
+keepout([(-8.0, -H/2), (8.0, -H/2), (8.0, -H/2 + 1.0), (-8.0, -H/2 + 1.0)])
 
 # ---- lụa
 def text(s, x, y, layer, size=1.0, mirror=False):
@@ -270,6 +288,10 @@ if not any(c.get("name") == "POWER" for c in classes):
                     "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25, "diff_pair_width": 0.2, "line_style": 0,
                     "microvia_diameter": 0.3, "microvia_drill": 0.1, "pcb_color": "rgba(0, 0, 0, 0.000)",
                     "schematic_color": "rgba(0, 0, 0, 0.000)", "wire_width": 6, "bus_width": 12})
-ns["netclass_patterns"] = [{"netclass": "POWER", "pattern": p} for p in ("VBAT", "VSYS", "VBUS", "MOT*_N")]
+# PWR04: nguồn dòng nhỏ (VBUS ~0.5 A, VSYS nuôi LDO) -> 0.4 mm, thoát được khỏi pad USB-C / SOT-23
+classes[:] = [c for c in classes if c.get("name") not in ("USBPWR", "PWR04", "V3")]
+classes.append(dict(next(c for c in classes if c.get("name") == "POWER"), name="PWR04", track_width=0.4, clearance=0.15, via_diameter=0.6, via_drill=0.3))
+classes.append(dict(next(c for c in classes if c.get("name") == "POWER"), name="V3", track_width=0.3, clearance=0.15, via_diameter=0.6, via_drill=0.3))   # +3V3: rộng hơn tín hiệu, vẫn vào được chân QFN của MPU
+ns["netclass_patterns"] = [{"netclass": "POWER", "pattern": p} for p in ("VBAT", "MOT*_N")] + [{"netclass": "PWR04", "pattern": p} for p in ("VBUS", "VSYS")] + [{"netclass": "V3", "pattern": "+3V3"}]
 json.dump(J, open(pro, "w"), indent=2)
 print("saved", OUT, "parts", len(parts), "unplaced", fails)

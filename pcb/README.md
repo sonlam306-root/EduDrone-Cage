@@ -1,66 +1,72 @@
-# PCB rev A: mạch chính EduDrone Cage (36 × 44mm, 2 lớp, dày 1.0mm)
+# PCB rev A: mạch chính EduDrone Cage (36 × 44mm, 4 lớp, dày 1.0mm)
 
-![PCB rev A đã đi dây](../docs/images/pcb_rev_a_routed.png)
-*Trái: mặt trên (vành VBAT, lõi GND). Phải: mặt dưới GND (nhìn lật).*
+![PCB rev A 4 lớp đã đi dây](../docs/images/pcb_rev_a_routed.png)
+*Từ trái: F.Cu (linh kiện), In1 = GND kín, In2 = VBAT kín, B.Cu (tín hiệu + GND).*
 
 ## Trạng thái
 | Bước | Trạng thái |
 |---|---|
 | Sơ đồ mạch (SKiDL) → netlist, ERC | ✅ ERC sạch |
 | Viền, 4 lỗ M2 (28×34), luật JLC, lụa Arden mặt dưới | ✅ |
-| Đổ đồng: B.Cu = GND kín; F.Cu = **VBAT vành ngoài** (pad pin → 4 cụm motor, ưu tiên 1) + GND lõi giữa | ✅ |
-| Netclass `POWER` 0.8mm gán theo mẫu tên net: `VBAT`, `VSYS`, `VBUS`, `MOT*_N` | ✅ |
-| Đặt 70 footprint (60 JLC lắp, 10 hàn tay/test pad DNP) | ✅ DRC: không chồng courtyard, không vi phạm khoảng cách đồng–mép |
-| Reviewer vòng 2 | ✅ đối chiếu 65 chân U1, symbol↔footprint, mạch nguồn: không có lỗi chặn |
-| **Đi dây** | ✅ Freerouting 1.9.0 (GND đi dây như net thường + đổ đồng 2 lớp, cấm via dưới MPU) + `finish_routing.py`. **DRC: 0 chỗ chưa nối, 0 lỗi khoảng cách** |
-| Gerber + khoan + paste + BOM + CPL | ✅ `python3 export_fab.py` → `pcb/fab/` |
+| Xếp lớp 4 lớp: F.Cu tín hiệu + GND / **In1 GND kín** / **In2 VBAT kín** / B.Cu tín hiệu + GND | ✅ |
+| Vùng cấm Ø5.0 quanh 4 lỗ M2 (mọi lớp đồng), vùng anten không đồng ở mọi lớp | ✅ |
+| Netclass: `POWER` 0.8mm cho `VBAT`, `MOT*_N`; `PWR04` 0.4mm cho `VBUS`, `VSYS` (dòng nhỏ, phải thoát được khỏi chân USB-C và SOT-23); `V3` 0.3mm cho `+3V3` | ✅ |
+| Fanout trước khi autoroute (`prefanout.py`): pad pin 8 via, source MOSFET 4 via, catốt diode flyback 2 via, pad motor (+) 2 via trong pad, mọi pad GND/VBAT của linh kiện nhỏ 1 via | ✅ |
+| **Đi dây** (`route4.sh`: Freerouting 1.9.0 + `finish_routing.py`) | ✅ **DRC: 0 chỗ chưa nối, 0 lỗi khe hở, 0 lỗi nối nhiệt** (chỉ còn cảnh báo lụa) |
+| Gerber 4 lớp + khoan + paste + BOM + CPL | ✅ `python3 export_fab.py` → `pcb/fab/` |
+| Reviewer vòng 3 (board 4 lớp) | ✅ mạch, mặt phẳng, DRC đạt. Lỗi chặn duy nhất (paste trên pad hàn tay J1/J5–J8) đã sửa: 2 footprint Arden không còn lớp paste |
 
 ## File
 | File | Vai trò |
 |---|---|
 | `edudrone_cage_circuit.py` | **Nguồn sự thật của mạch** (SKiDL). Sửa mạch thì sửa ở đây |
 | `edudrone_cage.net` | Netlist KiCad sinh từ file trên |
-| `build_pcb.py` | Dựng lại `edudrone_cage.kicad_pcb`: viền, lỗ, đặt linh kiện, gán net, vùng GND |
-| `edudrone_cage.kicad_pcb` / `.kicad_pro` | Board KiCad 7, mở để đi dây |
+| `build_pcb.py` | Dựng lại `edudrone_cage.kicad_pcb`: viền, lỗ, 4 lớp, đặt linh kiện, gán net, mặt phẳng, vùng cấm, netclass |
+| `prefanout.py` | Đặt sẵn via xuống mặt phẳng cho pad nguồn trước khi autoroute |
+| `route4.sh` | Đi dây tự động: DSN → Freerouting 1.9.0 → `finish_routing.py` → DRC |
+| `finish_routing.py` | Nạp kết quả Freerouting (SES), thêm via còn thiếu, khâu GND, đổ đồng, DRC |
+| `export_fab.py` | Kiểm DRC rồi xuất Gerber/khoan/BOM/CPL. Còn lỗi thì dừng |
+| `edudrone_cage.kicad_pcb` / `.kicad_pro` | Board KiCad 7 |
 | `fp-lib-table` + `lib/` | Thư viện footprint của dự án: `Espressif` (ESP32-S3-MINI-1, lấy từ espressif/kicad-libraries, CC-BY-SA 4.0) và `Arden` (pad hàn motor/pin) |
 | `mini1_pins.json` | Bảng 65 chân MINI-1 rút từ symbol chính hãng |
-| `bom.csv` | BOM cho JLC, đã loại phần DNP. Mã LCSC của 7 linh kiện chính đã kiểm; linh kiện thụ động và PMEG4030ER điền bằng BOM Tool của JLC |
+| `bom.csv` | BOM tay (giá, ghi chú nguồn mua). BOM/CPL cho JLC do `export_fab.py` sinh |
 
 ```bash
 export KICAD7_SYMBOL_DIR=/usr/share/kicad/symbols
 python3 edudrone_cage_circuit.py   # ERC + netlist
 python3 build_pcb.py               # CHÚ Ý: ghi đè edudrone_cage.kicad_pcb, mất phần đi dây
+FREEROUTING_JAR=~/freerouting-1.9.0.jar ./route4.sh   # cần java + xvfb-run
+python3 export_fab.py
 ```
-> Đã bắt đầu đi dây trong KiCad thì **đừng chạy lại `build_pcb.py`**. Sửa mạch xong thì dùng *Tools → Update PCB from Netlist* (nhập `edudrone_cage.net`).
+> Freerouting cho kết quả hơi khác nhau mỗi lần chạy. Nếu DRC còn chỗ chưa nối thì chạy lại `route4.sh`.
+> Sửa tay trong KiCad thì **đừng chạy lại `build_pcb.py`** (sẽ mất phần đi dây).
 
 ## Bố trí (gốc = tâm PCB, −y = phía trước)
-- **U1 ESP32-S3-MINI-1** ở mép trước, **vùng anten thò ra ngoài mép PCB**. Rule-area của footprint cấm đồng ở phần còn lại trên board.
-- **U3 MPU-6050** ở tâm (0, 0), trùng tâm khung.
+- **U1 ESP32-S3-MINI-1** ở mép trước, **vùng anten thò ra ngoài mép PCB**. Rule-area của footprint cấm đồng ở phần còn lại trên board, ở mọi lớp.
+- **U3 MPU-6050** ở tâm (0, 0), trùng tâm khung. Không via dưới chip (±2.2mm).
 - 4 cụm motor (pad hàn + AO3400A + PMEG4030ER + R gate) ở 4 góc, pad motor sát mép trái/phải. M1 trước-phải, M2 sau-phải, M3 sau-trái, M4 trước-trái (khớp mixer ESP-Drone).
-- **USB-C** ở mép sau, giữa. Pad pin (J2) ở góc sau-trái. Mạch nguồn (LDO, AO3401A, B5819W) ở giữa phía sau.
-- J3 = cổng board cảm biến quang học (SH 8P đứng) ở mép trái. J4 = cổng WS2812 (SH 3P đứng) ở mép phải. J5–J8 = pad motor M1–M4.
-- Ref khớp `hardware/HARDWARE.md`: Q1–Q4 MOSFET motor, Q5 AO3401A, D1–D4 PMEG4030ER, D5 B5819W, J1 pin, J2 USB-C, C100 polymer 220µF.
-- Các linh kiện nhỏ do script tự đặt quanh "neo" của chúng (tụ 3V3 sát chân 3, RC của EN sát chân 45, cầu chia áp pin sát GPIO2, R gate sát MOSFET). **Đây là vị trí gợi ý**, cứ xê dịch khi đi dây.
+- **USB-C** ở mép sau, giữa. Pad pin (J1) phía sau-trái. Mạch nguồn (LDO U2, AO3401A Q5, B5819W D5) phía sau-phải.
+- **J3** = cổng board cảm biến quang học (SH 1.0, 8P đứng) ở mép trái. **Chân 1 = GND** (cạnh pad giữ), rồi 3V3, MISO, MOSI, SCK, CS0, SDA1, SCL1. **Bấm cáp theo thứ tự này.**
+- J4 = cổng WS2812 (SH 3P đứng) ở mép phải. J5–J8 = pad motor M1–M4.
+- C1 (100nF) và **C2 (10µF) sát chân 3 (3V3) của U1**.
+- Dấu +/− của pad motor nằm phía trong pad (không bị mép board cắt).
 - Lụa **Arden** ở góc dưới mặt dưới (B.SilkS, chữ lật).
 
-## Hướng dẫn đi dây (bắt buộc)
-1. **VBAT và GND motor:** VBAT đã đổ sẵn trên F.Cu thành vành ngoài, nối J1 → 4 cụm motor. Giữ vành liền, rộng ≥ 3mm, đừng để đường tín hiệu cắt ngang. Nối C100 vào vành bằng đường ngắn. Đường về GND motor (source AO3400A) đi bằng via xuống mặt B (GND kín). Netclass `POWER` = 0.8mm là mức tối thiểu cho nhánh từng motor.
-2. **Đường MOTn_N** (drain → pad motor → diode): ngắn, ≥ 0.8mm.
-3. **MPU-6050:** không đặt via dưới chip, không cho đường VBAT/motor chạy dưới hoặc sát U3. Tụ REGOUT/CPOUT/VDD sát chân.
-4. **USB D+/D−:** chạy cặp song song, ngắn, cùng lớp.
-5. **3V3:** từ U2 đi đường 0.4–0.5mm tới chân 3 của U1. Tụ 10µF + 100nF (C1/C2) sát chân 3.
-6. **Anten:** không đi dây và không đổ đồng trong rule-area. Board đã cắt đúng mép.
-7. Khâu via GND (stitching) quanh mép board và quanh các cụm motor, bước khoảng 3mm.
-8. Xong thì chạy DRC trong KiCad, *Edit → Fill All Zones*, rồi xuất Gerber + CPL (plugin JLC hoặc *Fabrication Outputs*).
+## Đường nguồn
+- **VBAT:** J1.1 → 8 via → mặt phẳng In2 → via trong pad (+) của J5–J8 và via của C100, Q5.
+- **GND motor:** source AO3400A → 4 via mỗi con → mặt phẳng In1 → 8 via → J1.2.
+- **3V3:** U2 → U1 chân 3 đi vết 0.3mm dài khoảng 52mm (phải vòng qua vùng MPU). Sụt áp ước tính khoảng 40–50mV khi Wi-Fi phát; C1 100nF + C2 10µF ngay chân 3 đỡ xung. Rev B nên dời LDO lên gần U1.
+- **MOTn_N** (drain → pad motor → diode): 0.8mm (đoạn vào chân SOT-23 hẹp hơn theo bề rộng pad).
+- Pad motor J5–J8 có **via ngay trong pad (+)**: pad này hàn dây bằng tay, footprint không có lớp paste (stencil không có lỗ ở J1, J5–J8), nên via trong pad không gây hút thiếc khi reflow.
 
 ## Lưu ý đặt hàng
 - **PCBA một mặt** (mọi SMD ở mặt trên). J1, J5–J8, TP1–TP5 đã đánh dấu loại khỏi BOM/CPL.
-- Tụ C4 polymer 220µF loại 3528 (case B), chọn polymer, **không dùng tantalum MnO2**.
+- Tụ C100 polymer 220µF loại 3528 (case B), chọn polymer, **không dùng tantalum MnO2**.
 - **MPU-6050 (C24112) đang hết hàng trên LCSC, giá khoảng 12.7 USD.** Kiểm tồn kho trước khi đặt, hoặc cân nhắc đổi IMU (nhớ đổi driver firmware).
-- File CPL xuất sau khi đi dây, bằng plugin JLC hoặc *Fabrication Outputs → Component Placement*, rồi kiểm xoay trong trình xem của JLC.
+- CPL dùng **cùng gốc toạ độ với Gerber** (toạ độ tuyệt đối, Y lật lên). Vẫn nên kiểm xoay trên trình xem của JLC, nhất là U1, U3, Q, D và J2.
+- BOM mới có mã LCSC cho 7 linh kiện chính. Linh kiện thụ động (R/C 0402/0805) điền bằng BOM Tool của JLC nếu đặt PCBA; tự lắp thì không cần.
 
 ## Đặt hàng (giống KD-GW: PCB + stencil thép, tự lắp; hoặc JLC lắp sẵn)
-Sau khi đi dây xong và DRC sạch:
 ```bash
 python3 export_fab.py     # tự chạy DRC trước; còn lỗi hoặc chưa đi dây xong thì dừng, không xuất
 ```
@@ -69,11 +75,14 @@ Kết quả nằm trong `pcb/fab/`: `EduDrone-Cage-revA-gerber.zip`, `-BOM.csv`,
 **Thông số đặt PCB trên JLC**
 | Mục | Chọn |
 |---|---|
-| Base material / Layers | FR-4 / 2 |
+| Base material / Layers | FR-4 / **4** |
 | Kích thước | 36 × 44 mm (tự nhận từ Gerber) |
 | PCB Thickness | **1.0 mm** |
+| Impedance control / Layer stackup | Không cần / để mặc định của JLC (JLC04101H-7628) |
+| Outer / inner copper | 1 oz / 0.5 oz (mặc định) |
+| Via covering | Tented (mặc định) |
 | Surface Finish | **ENIG**: phẳng, dễ hàn QFN-24 0.5mm (MPU) và pad LGA của ESP32-S3-MINI-1. HASL lồi, dễ gây chập/hở |
-| Min via | 0.3 mm khoan / 0.6 mm pad (POWER 0.4/0.8) |
+| Min via | 0.3 mm khoan / 0.6 mm pad |
 | Mark on PCB | **Remove Mark**: không in mã đơn JLC lên board (board chỉ có chữ Arden) |
 
 **Stencil (tự lắp như KD-GW)**
@@ -81,6 +90,6 @@ Kết quả nằm trong `pcb/fab/`: `EduDrone-Cage-revA-gerber.zip`, `-BOM.csv`,
 - Lớp paste lấy từ `F_Paste` trong zip Gerber.
 - Thứ tự hàn gợi ý: in paste → đặt U1, U3 trước → linh kiện nhỏ → hot plate/hot air → hàn tay J1, J5–J8 (pad dây) → kiểm 3V3 không chập GND trước khi cắm USB.
 
-**Hoặc JLC lắp sẵn (PCBA)**: tải thêm BOM + CPL. Kiểm xoay linh kiện trên trình xem của JLC, nhất là U1, U3, Q, D và J2.
+**Hoặc JLC lắp sẵn (PCBA)**: tải thêm BOM + CPL. Kiểm xoay linh kiện trên trình xem của JLC.
 
 **MPU-6050:** ESP-Drone chỉ có driver MPU6050 (`components/drivers/i2c_devices/mpu6050`), nên giữ nguyên chip để khỏi sửa firmware. LCSC đang hết hàng (C24112): mua chip QFN-24 rời ở nhà cung cấp tin cậy và kiểm `WHO_AM_I = 0x68` khi lên mạch, vì hàng nhái rất nhiều.

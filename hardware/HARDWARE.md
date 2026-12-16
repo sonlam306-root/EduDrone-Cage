@@ -56,7 +56,7 @@ Hai chân tránh dùng: GPIO45/46 (strapping VDD_SPI / boot) và GPIO26–32 (fl
 
 ### 3.1 Nguồn
 - **J1: giắc BT2.0** (hoặc chỉ để pad hàn dây pin trực tiếp). **Không dùng JST-PH 2.0**: giắc này chịu khoảng 2A, trong khi drone treo đã kéo khoảng 5A, đỉnh 8–10A.
-- **Bus VBAT/GND chung:** dùng đổ đồng cả 2 lớp nối bằng nhiều via, hoặc đường rộng ≥ 3mm. Nhánh riêng từng motor rộng ≥ 0.8mm.
+- **Bus VBAT/GND chung:** board 4 lớp, In1 = mặt phẳng GND kín, In2 = mặt phẳng VBAT kín. Mọi pad dòng lớn xuống mặt phẳng bằng nhiều via (pad pin 6 via, source MOSFET 4 via, pad motor (+) 2 via trong pad). Nhánh MOTn_N rộng 0.8mm.
 - **C100:** 1× 220µF 6.3V polymer (case B, EIA-3528; đặt trên đường VBAT) + 2× 10µF 0805 gần mỗi cặp motor. Đây là tụ chống sụt áp khi motor đổi ga đột ngột.
 - **Q5 AO3401** (P-MOSFET SOT-23) làm ideal-diode cho nhánh pin → VSYS: drain = VBAT, source = VSYS (diode thân hướng VBAT → VSYS). **Gate nối thẳng VBUS**, thêm 100k kéo xuống GND, **không dùng cầu chia**. Cắm USB: Vg = 5V > Vs ≈ 4.65V nên PMOS tắt, diode thân bị phân cực ngược, pin không bị nạp ngược. Rút USB: gate về 0V nên PMOS dẫn.
   > *v0.1 dùng cầu chia 100k/100k nên gate chỉ ≈ 2.5V, Vgs ≈ −2.1V, PMOS vẫn dẫn. Hậu quả: USB nạp thẳng vào LiPo không qua mạch sạc, và motor quay được khi chỉ cắm USB. Đã sửa.*
@@ -86,7 +86,7 @@ Hai chân tránh dùng: GPIO45/46 (strapping VDD_SPI / boot) và GPIO26–32 (fl
 
 ### 3.5 Board cảm biến quang học (PMW3901 + VL53L1X)
 - Rev A **dùng module có sẵn** (PMW3901 + VL53L1X trên một board, nguồn vào 3.3V và có LDO 1.8V riêng cho PMW3901). Lý do: PMW3901 cần VDD 1.8V riêng, tự làm board sẽ thêm LDO và linh kiện.
-- Đầu nối trên mạch chính **J3 (1.0mm, 8 chân)**: 3V3, GND, MISO37, MOSI35, CLK36, CS34, SDA40, SCL41.
+- Đầu nối trên mạch chính **J3 (1.0mm, 8 chân), từ chân 1**: **GND**, 3V3, MISO37, MOSI35, CLK36, CS34, SDA40, SCL41. Chân 1 (GND) nằm cạnh pad giữ của đầu nối. **Bấm cáp theo đúng thứ tự này** (đã đổi so với bản trước: GND lên chân 1).
 - Khung có đế 20×20mm, 2 lỗ M2 cách 15mm, tham số `flow_sz` và `flow_hole`. **Đo module thật rồi sửa tham số trước khi in.**
 - Firmware tự nhận: `ENABLE_POSITION_HOLD_MODE=y`, khởi tạo VL53L1X qua `I2C1_DEV` và PMW3901 qua `CONFIG_SPI_PIN_CS0`.
 
@@ -97,8 +97,8 @@ Hai chân tránh dùng: GPIO45/46 (strapping VDD_SPI / boot) và GPIO26–32 (fl
 ---
 
 ## 4. PCB
-- **36 × 44mm, 2 lớp, dày 1.0mm** (rev A nới từ 34 × 40 để đi dây thoáng, nặng thêm khoảng 0.4g), 4 lỗ M2 khoảng cách **28 × 34mm** (khớp cột trên khung). Nên dùng ống đệm cao su M2 chống rung cho IMU.
-- Lớp dưới phủ GND gần kín, chừa vùng anten.
+- **36 × 44mm, 4 lớp, dày 1.0mm** (F.Cu / In1 GND / In2 VBAT / B.Cu; rev A nới từ 34 × 40 để đi dây thoáng, nặng thêm khoảng 0.4g), 4 lỗ M2 khoảng cách **28 × 34mm** (khớp cột trên khung). Nên dùng ống đệm cao su M2 chống rung cho IMU.
+- In1 là GND kín, In2 là VBAT kín; mặt trên và mặt dưới đổ thêm GND. Vùng anten (phần module thò ra mép trước) không có đồng ở mọi lớp.
 - Lụa mặt dưới góc: **Arden**.
 - Mặt trên: ESP32-S3-MINI-1 phía mép trước, anten hướng ra ngoài; MPU6050 ở tâm; 4 MOSFET và diode ở 4 góc gần pad motor.
 
