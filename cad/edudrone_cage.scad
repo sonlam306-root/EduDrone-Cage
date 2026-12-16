@@ -54,7 +54,7 @@ motor_fit     = -0.1;    // ép chặt (âm = chặt hơn)
 
 plate_sz      = 40;
 plate_t       = 1.6;
-pcb_w         = 34;  pcb_l = 40;  pcb_t = 1.0;
+pcb_w         = 36;  pcb_l = 44;  pcb_t = 1.0;   // PCB rev A
 pcb_hole_dx   = 28;  pcb_hole_dy = 34;   // lỗ M2 ở 4 góc PCB (cách mép 3mm)
 standoff_h    = 4;
 standoff_od   = 4.6;

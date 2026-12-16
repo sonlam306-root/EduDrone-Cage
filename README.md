@@ -26,6 +26,7 @@ Drone nhỏ có **lồng cầu bảo vệ** cho dự án EduDrone: học sinh TH
 ```
 cad/edudrone_cage.scad   # khung + lồng tham số (OpenSCAD)
 cad/stl/                 # STL in sẵn: frame, cradle, rib (×12), hub_top, hub_bottom
+pcb/                     # mạch SKiDL, board KiCad 7, BOM, thư viện footprint
 hardware/HARDWARE.md     # sơ đồ khối, bảng chân pin, mạch từng khối, BOM, khối lượng, firmware
 docs/images/             # ảnh render
 ```
@@ -51,7 +52,8 @@ openscad -D 'part="hub_bottom"' -o hub_bottom.stl cad/edudrone_cage.scad
 - [x] Chốt bảng chân pin theo ESP-Drone
 - [x] Khung + lồng OpenSCAD v0.2 (đã qua Reviewer)
 - [x] Tài liệu mạch + BOM v0.2 (đã qua Reviewer)
-- [ ] Sơ đồ mạch + PCB KiCad 34×40mm
+- [x] Sơ đồ mạch (SKiDL, ERC sạch) + PCB KiCad 36×44mm, xem [pcb/](pcb/README.md)
+- [x] Đi dây PCB (DRC sạch) + Gerber/khoan/paste/BOM/CPL (`pcb/fab/`, sinh bằng `export_fab.py`)
 - [ ] In thử độ khớp gân/hub
 - [ ] Firmware: hồ sơ motor 8520, cắt motor khi pin yếu, driver WS2812 (GPIO13)
 - [ ] Tester: đo lực đẩy, thử sụt áp/brownout, bay giữ vị trí
