@@ -106,15 +106,17 @@ def by_net_pin(cls_name, netname):
 
 # ---- linh kiện chính (ref cố định trong mạch SKiDL)
 place("U1", 0, -13.7)                 # anten (rule-area) thò ra mép trước
-place("U3", 0, 0.0)                   # MPU-6050 ở tâm khung
+IMU_Y = 4.0                           # hàng chân GY-521; module nằm MẶT DƯỚI, mặt chip quay LÊN (vào board), thân chìa về phía trước -> chip MPU ~ (0, -2.7)
+# (nếu lật chip quay xuống thì thứ tự chân bị lật gương: INT dính VSYS!)
+place("J9", -8.89, IMU_Y, 90)         # header 1x8 2.54: chân 1 (VCC) bên trái, chân 8 (INT) bên phải
 place("J2", 0, 18.4)                  # USB-C, miệng ra mép sau
 place("J1", -8.8, 17.0, 90)           # pad pin
 place("J3", -15.4, -0.6, 90)          # cảm biến quang học
 place("J4", 15.4, 0.5, 270)           # WS2812
-place("U2", 5.6, 6.8)                 # LDO
+place("U2", 5.6, 7.7)                 # LDO
 place("Q5", 8.6, 19.2)                # ideal-diode
 place("D5", 7.6, 13.4, 90)            # VBUS -> VSYS
-place("C100", -6.2, 6.8)              # 220u polymer
+place("C100", -6.2, 7.8)              # 220u polymer
 place("SW1", 5.4, -3.8)               # BOOT
 place("C2", -9.7, -20.5)              # 10u 3V3: sát chân 3 (3V3) của U1, cạnh C1 100n
 place("SW2", -5.4, -3.8, 180)          # RST (xoay: pad GND quay về U1.63)
@@ -178,13 +180,12 @@ def anchor_xy(p):
                         pos = pad.GetPosition(); return (pcbnew.ToMM(pos.x) - OX, pcbnew.ToMM(pos.y) - OY)
                 pos = f.GetPosition(); best = (pcbnew.ToMM(pos.x) - OX, pcbnew.ToMM(pos.y) - OY)
     if best: return best
-    if near == "MPU": return (0.0, 0.0)
-    if near == "LDO": return (5.6, 6.8)
+    if near == "LDO": return (5.6, 7.7)
     if near == "MOT_F": return (13.0, -15.5)     # giữa 2 cụm motor phải-trước
     if near == "MOT_R": return (-13.0, 13.5)     # cụm sau-trái
     ns = nets_of(p)
-    if "VSYS" in ns: return (5.6, 6.8)
-    if "VBAT" in ns: return (-6.2, 6.8)
+    if "VSYS" in ns: return (5.6, 7.7)
+    if "VBAT" in ns: return (-6.2, 7.8)
     if "+3V3" in ns: return (0.0, 0.0)
     return (0, 5)
 
@@ -264,13 +265,24 @@ for sx in (-1, 1):
 keepout([(-8.0, -H/2), (8.0, -H/2), (8.0, -H/2 + 1.0), (-8.0, -H/2 + 1.0)])
 
 # ---- lụa
-def text(s, x, y, layer, size=1.0, mirror=False):
+def text(s, x, y, layer, size=1.0, mirror=False, width=None):
     t = pcbnew.PCB_TEXT(board); t.SetText(s); t.SetPosition(mm(x, y)); t.SetLayer(layer)
-    t.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(size), pcbnew.FromMM(size))); t.SetTextThickness(pcbnew.FromMM(size*0.15))
+    t.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(width or size), pcbnew.FromMM(size))); t.SetTextThickness(pcbnew.FromMM(size*0.15))
     if mirror: t.SetMirrored(True)
     board.Add(t)
 text("Arden", -9.6, 20.7, pcbnew.B_SilkS, 1.0, mirror=True)       # góc mặt dưới
 text("▲ FRONT", 0, -4.8, pcbnew.F_SilkS, 0.7)
+# GY-521: tên chân ở cả 2 mặt (mặt dưới lật gương) + khung thân module ở mặt dưới
+IMU_PINS = ["VCC", "GND", "SCL", "SDA", "XDA", "XCL", "AD0", "INT"]
+for k, nm in enumerate(IMU_PINS):
+    text(nm, -8.89 + 2.54*k, IMU_Y - 1.75, pcbnew.F_SilkS, 0.8, width=0.6)
+    text(nm, -8.89 + 2.54*k, IMU_Y + 1.75, pcbnew.B_SilkS, 0.8, mirror=True, width=0.6)
+GY_W, GY_H, GY_EDGE = 21.0, 16.0, 1.4      # kích thước GY-521 (khoảng 21x16), mép tới tâm hàng chân ~1.4
+box = [(-GY_W/2, IMU_Y + GY_EDGE), (GY_W/2, IMU_Y + GY_EDGE), (GY_W/2, IMU_Y + GY_EDGE - GY_H), (-GY_W/2, IMU_Y + GY_EDGE - GY_H)]
+for a, c in zip(box, box[1:] + box[:1]):
+    sh = pcbnew.PCB_SHAPE(board); sh.SetShape(pcbnew.SHAPE_T_SEGMENT); sh.SetStart(mm(*a)); sh.SetEnd(mm(*c))
+    sh.SetLayer(pcbnew.B_SilkS); sh.SetWidth(pcbnew.FromMM(0.15)); board.Add(sh)
+text("GY-521: chip quay LÊN", 0, IMU_Y + GY_EDGE - GY_H + 1.5, pcbnew.B_SilkS, 0.8, mirror=True)
 for i, (pad, _, _) in MOT.items():
     text(f"M{i}", pad[0] - (2.8 if pad[0] > 0 else -2.8), pad[1] + (3.6 if pad[1] < 0 else -3.6), pcbnew.F_SilkS, 0.8)
 
@@ -291,7 +303,7 @@ if not any(c.get("name") == "POWER" for c in classes):
 # PWR04: nguồn dòng nhỏ (VBUS ~0.5 A, VSYS nuôi LDO) -> 0.4 mm, thoát được khỏi pad USB-C / SOT-23
 classes[:] = [c for c in classes if c.get("name") not in ("USBPWR", "PWR04", "V3")]
 classes.append(dict(next(c for c in classes if c.get("name") == "POWER"), name="PWR04", track_width=0.4, clearance=0.15, via_diameter=0.6, via_drill=0.3))
-classes.append(dict(next(c for c in classes if c.get("name") == "POWER"), name="V3", track_width=0.3, clearance=0.15, via_diameter=0.6, via_drill=0.3))   # +3V3: rộng hơn tín hiệu, vẫn vào được chân QFN của MPU
+classes.append(dict(next(c for c in classes if c.get("name") == "POWER"), name="V3", track_width=0.3, clearance=0.15, via_diameter=0.6, via_drill=0.3))   # +3V3: rộng hơn tín hiệu
 ns["netclass_patterns"] = [{"netclass": "POWER", "pattern": p} for p in ("VBAT", "MOT*_N")] + [{"netclass": "PWR04", "pattern": p} for p in ("VBUS", "VSYS")] + [{"netclass": "V3", "pattern": "+3V3"}]
 json.dump(J, open(pro, "w"), indent=2)
 print("saved", OUT, "parts", len(parts), "unplaced", fails)

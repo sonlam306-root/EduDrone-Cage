@@ -1,6 +1,6 @@
 """Fanout trước khi autoroute: với các pad GND/VBAT ở vùng chật, đặt sẵn via + vết ngắn xuống mặt
 phẳng trong (In1 GND / In2 VBAT) để Freerouting đi dây tránh chúng thay vì bít đường.
-Tìm vị trí tự động: chỉ cần tránh pad khác net, via đã đặt, lỗ bắt vít, vùng anten và vùng dưới U3."""
+Tìm vị trí tự động: chỉ cần tránh pad khác net, via đã đặt, lỗ bắt vít, vùng anten (và vùng dưới U3 nếu còn chip MPU)."""
 import sys, math, pcbnew
 PCB = sys.argv[1] if len(sys.argv) > 1 else "edudrone_cage.kicad_pcb"
 b = pcbnew.LoadBoard(PCB)
@@ -25,8 +25,9 @@ def sdist(p, a, c):
 pads = [(pd, box(pd)) for f in b.GetFootprints() for pd in f.Pads()]
 holes = [(T(f.GetPosition().x)-OX, T(f.GetPosition().y)-OY) for f in b.GetFootprints() if f.GetReference().startswith("H")]
 keep = []
-u3 = b.FindFootprintByReference("U3").GetBoundingBox()
-keep.append((T(u3.GetLeft())-OX-0.3, T(u3.GetTop())-OY-0.3, T(u3.GetRight())-OX+0.3, T(u3.GetBottom())-OY+0.3))
+_u3 = b.FindFootprintByReference("U3")          # rev A (chip MPU): cấm via dưới chip; rev B dùng module GY-521
+if _u3:
+    u3 = _u3.GetBoundingBox(); keep.append((T(u3.GetLeft())-OX-0.3, T(u3.GetTop())-OY-0.3, T(u3.GetRight())-OX+0.3, T(u3.GetBottom())-OY+0.3))
 for f in b.GetFootprints():
     for z in f.Zones():
         q = z.GetBoundingBox(); keep.append((T(q.GetLeft())-OX, T(q.GetTop())-OY, T(q.GetRight())-OX, T(q.GetBottom())-OY))

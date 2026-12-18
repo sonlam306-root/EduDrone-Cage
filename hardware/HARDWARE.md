@@ -15,7 +15,7 @@ Drone 8520 / cánh 65mm có lồng cầu Ø186. Chạy firmware **ESP-Drone** (E
  USB-C VBUS ──► B5819W ──────────────────────────────────────────────┴─► VSYS ─► ME6211C33 ─► 3V3
                                                                                    │
            ┌───────────────────────────┬──────────────────────┬─────────────────────┘
-     ESP32-S3-MINI-1-N8          MPU6050 (I2C0)        Đầu nối board cảm biến quang học
+     ESP32-S3-MINI-1-N8     GY-521 MPU6050 (I2C0)      Đầu nối board cảm biến quang học
      USB D-/D+ = GPIO19/20       SDA11 SCL10 INT12     SPI: MISO37 MOSI35 CLK36 CS34
                                                        I2C1: SDA40 SCL41 (VL53L1X)
 ```
@@ -32,7 +32,7 @@ Drone 8520 / cánh 65mm có lồng cầu Ø186. Chạy firmware **ESP-Drone** (E
 | MOT_2 (sau-phải) | 6 | `m2 = T − r − p − y` |
 | MOT_3 (sau-trái) | 3 | GPIO3 là chân strapping JTAG, chỉ có tác dụng khi đã đốt eFuse nên dùng được. Có R kéo xuống 10k ở gate |
 | MOT_4 (trước-trái) | 4 | `m4 = T + r + p − y` |
-| I2C0 SDA / SCL (MPU6050) | 11 / 10 | Kéo lên 4.7k |
+| I2C0 SDA / SCL (MPU6050) | 11 / 10 | Kéo lên nằm sẵn trên module GY-521 |
 | MPU6050 INT | 12 | |
 | I2C1 SDA / SCL (VL53L1X) | 40 / 41 | Kéo lên 4.7k trên mạch chính |
 | SPI MISO / MOSI / CLK | 37 / 35 / 36 | PMW3901 |
@@ -70,12 +70,20 @@ Hai chân tránh dùng: GPIO45/46 (strapping VDD_SPI / boot) và GPIO26–32 (fl
 - **Anten PCB phải thò ra ngoài mép PCB**, hoặc giữ vùng cấm đồng 15×5mm theo datasheet. Không đi dây hay đổ đồng dưới anten.
 - USB-C 16 chân (chỉ dùng USB2): CC1/CC2 mỗi chân 5.1k xuống GND; **nối A6↔B6 (D+) và A7↔B7 (D−)** để cắm xoay chiều nào cũng nhận; D+/D− đi thẳng vào GPIO20/19, chạy cặp vi sai ngắn. ESD (USBLC6-2SC6) là tuỳ chọn, rev A có thể bỏ.
 
-### 3.3 MPU6050 (QFN-24 4×4)
-- VDD = VLOGIC = 3V3, AD0 = GND (0x68), FSYNC = GND, CLKIN = GND.
-- REGOUT 100nF, CPOUT 2.2nF, VDD 100nF + 10nF.
-- Đặt **ở tâm PCB** (trùng tâm khối lượng), cách xa đường VBAT/motor, không có via dưới chip.
-- **Bắt buộc gắn 4.7k kéo lên trên I2C0**: firmware tắt pull-up nội (`i2c_drv.c:52`).
-- MPU-6050 đã EOL, trên thị trường có nhiều hàng nhái. Mua ở nguồn tin cậy (JLC/LCSC) và kiểm WHO_AM_I = 0x68 khi bring-up.
+### 3.3 IMU: module GY-521 (MPU-6050), hàn rời (rev B)
+- Rev A dùng chip MPU-6050 QFN-24 hàn thẳng lên board: chân 0.5mm khó hàn tay, LCSC hết hàng, nhiều hàng nhái. **Rev B đổi sang module GY-521** (khoảng 21×16mm, ~1.8g, header 1×8 2.54mm), tự hàn bằng mỏ hàn thường, hỏng thì thay module.
+- **J9 (hàng 8 lỗ 2.54mm), từ chân 1:** VCC, GND, SCL, SDA, XDA, XCL, AD0, INT. Tên chân in ở cả hai mặt board.
+  - VCC = **VSYS** (3.5–4.7V) vào LDO 3.3V riêng của module, để nguồn IMU tách khỏi nhiễu Wi-Fi trên 3V3.
+  - SCL/SDA = I2C0 (GPIO10/11), INT = GPIO12, **AD0 = GND** (0x68, mặc định ESP-Drone). XDA/XCL không dùng.
+  - Mạch chính **không gắn điện trở kéo lên I2C0**: module đã có sẵn (kéo lên 3.3V của module).
+- **Cách gắn (bắt buộc đúng chiều):** module nằm ở **mặt dưới** board, **mặt linh kiện (có chip) quay LÊN, hướng vào board**. Nhựa header 2.5mm nằm giữa hai board, linh kiện của module (cao khoảng 1.1mm) lọt trong khe đó.
+  - Vì vậy **phải hàn header với phần nhựa nằm ở mặt có chip**, chân thò ra phía mặt có chip. Ngược với kiểu hàn để cắm breadboard. Nếu module đã hàn sẵn header kiểu breadboard thì phải gỡ ra hàn lại.
+  - **Lật ngược module (chip quay xuống) thì thứ tự chân bị lật gương: INT của module dính VSYS, dễ cháy chip.** Cắm đúng chân VCC của module vào lỗ có chữ VCC.
+  - Chân header xuyên lên, hàn ở mặt trên rồi cắt bớt. Ở mặt dưới module, cắt chân sát mặt module và dán một miếng Kapton để không cọ vào pin.
+  - Thân module chìa về phía trước, chip MPU nằm khoảng 2.7mm trước tâm board.
+- **Khung:** phần chữ X ở tâm đã bỏ. Tay bắt vào khung chữ nhật cao 4mm, chừa lỗ trống 25×31mm cho module. Boss vít khay pin giảm còn Ø5 để chừa 1mm hai bên module. Mặt dưới module cách mặt trên pin khoảng 1.7mm.
+- **Chống rung:** 8 chân header cứng nên lót xốp giữa hai board không có tác dụng. Dùng ống đệm cao su ở 4 cột PCB và bộ lọc phần mềm.
+- Nhiều GY-521 là hàng nhái: kiểm WHO_AM_I = 0x68 khi bring-up.
 
 ### 3.4 Driver motor (× 4)
 - GPIO → **R 100Ω** → gate **AO3400A** (48mΩ @2.5V, 5.7A; SI2302 thường chỉ ~80mΩ / 2.6A cùng chân). Gate có **10k** kéo xuống GND để motor không giật lúc ESP khởi động.
@@ -100,17 +108,17 @@ Hai chân tránh dùng: GPIO45/46 (strapping VDD_SPI / boot) và GPIO26–32 (fl
 - **36 × 44mm, 4 lớp, dày 1.0mm** (F.Cu / In1 GND / In2 VBAT / B.Cu; rev A nới từ 34 × 40 để đi dây thoáng, nặng thêm khoảng 0.4g), 4 lỗ M2 khoảng cách **28 × 34mm** (khớp cột trên khung). Nên dùng ống đệm cao su M2 chống rung cho IMU.
 - In1 là GND kín, In2 là VBAT kín; mặt trên và mặt dưới đổ thêm GND. Vùng anten (phần module thò ra mép trước) không có đồng ở mọi lớp.
 - Lụa mặt dưới góc: **Arden**.
-- Mặt trên: ESP32-S3-MINI-1 phía mép trước, anten hướng ra ngoài; MPU6050 ở tâm; 4 MOSFET và diode ở 4 góc gần pad motor.
+- Mặt trên: ESP32-S3-MINI-1 phía mép trước, anten hướng ra ngoài; hàng lỗ GY-521 ngay sau tâm (module gắn mặt dưới); 4 MOSFET và diode ở 4 góc gần pad motor.
 
 ---
 
-## 5. BOM mạch chính (rev A)
+## 5. BOM mạch chính (rev B)
 
 | Ref | Linh kiện | MPN gợi ý | Gói | SL |
 |---|---|---|---|---|
 | U1 | MCU | ESP32-S3-MINI-1-N8 | module | 1 |
 | U2 | LDO 3.3V 500mA | ME6211C33M5G-N | SOT-23-5 | 1 |
-| U3 | IMU | MPU-6050 | QFN-24 4×4 | 1 |
+| J9 | IMU | **module GY-521** (MPU-6050), hàn tay | header 1×8 2.54 | 1 |
 | Q1–Q4 | N-MOSFET motor | **AO3400A** | SOT-23 | 4 |
 | Q5 | P-MOSFET ideal-diode | AO3401A | SOT-23 | 1 |
 | D1–D4 | Diode chống ngược motor | **PMEG4030ER** (hoặc SS34 SMA, nặng hơn) | SOD-123W | 4 |
@@ -128,18 +136,17 @@ Hai chân tránh dùng: GPIO45/46 (strapping VDD_SPI / boot) và GPIO26–32 (fl
 | C | 22µF 10V (VSYS) | — | 0805 | 1 |
 | C4 | 4.7µF 10V (VBUS) | — | 0603 | 1 |
 | C | 1µF (EN) | — | 0603 | 1 |
-| C | 100nF | — | 0402 | 7 |
-| C | 10nF, 2.2nF | — | 0402 | 1 + 1 |
+| C | 100nF | — | 0402 | 5 |
 | R | 10k (gate × 4, EN, kéo lên GPIO0) | — | 0402 | 6 |
 | R | 100k (chia áp × 2, gate PMOS kéo xuống × 1) | — | 0402 | 3 |
 | R | 100Ω gate | — | 0402 | 4 |
-| R | 4.7k pull-up I2C | — | 0402 | 4 |
+| R | 4.7k pull-up I2C1 (cảm biến quang học) | — | 0402 | 2 |
 | R | 5.1k CC | — | 0402 | 2 |
 | R | 1k LED, 33Ω DIN | — | 0402 | 3 + 1 |
 
-JLC lắp **60 linh kiện**, tất cả ở mặt trên. Pad pin, pad motor và test pad là hàn tay (DNP). Mã LCSC của 7 linh kiện chính đã kiểm trên trang LCSC/JLC, xem `pcb/bom.csv`. Các linh kiện thụ động điền bằng BOM Tool của JLC. **MPU-6050 (C24112) đang hết hàng trên LCSC, giá khoảng 12.7 USD**, cần nguồn khác hoặc cân nhắc đổi IMU.
+Mạch có **53 linh kiện SMD**, tất cả ở mặt trên. Pad pin, pad motor, test pad và module GY-521 là hàn tay (DNP). Mã LCSC của 6 linh kiện chính đã kiểm trên trang LCSC/JLC, xem `pcb/bom.csv`. Các linh kiện thụ động điền bằng BOM Tool của JLC.
 
-**Mua ngoài:** 4× motor coreless 8520 (2 CW + 2 CCW, dây đỏ-xanh / trắng-đen), 4× cánh 65mm (2A + 2B, trục 0.8mm), pin LiPo 1S 550mAh **≥ 20C** ~60×17×8.5mm giắc **BT2.0**, dây velcro 10mm, module PMW3901 + VL53L1X, 4× ống đệm cao su M2, 6× vít M2×6.
+**Mua ngoài:** 4× motor coreless 8520 (2 CW + 2 CCW, dây đỏ-xanh / trắng-đen), 4× cánh 65mm (2A + 2B, trục 0.8mm), pin LiPo 1S 550mAh **≥ 20C** ~60×17×8.5mm giắc **BT2.0**, dây velcro 10mm, module PMW3901 + VL53L1X, **module GY-521**, 4× ống đệm cao su M2, 6× vít M2×6.
 
 ---
 
@@ -147,7 +154,7 @@ JLC lắp **60 linh kiện**, tất cả ở mặt trên. Pad pin, pad motor và
 
 | Phần | g |
 |---|---|
-| Khung (tay + ống motor + vòng xích đạo) | 10.2 |
+| Khung (tay + ống motor + vòng xích đạo; rev B bỏ chữ X ở tâm, khung chữ nhật cao 4mm) | 10.2 |
 | Khay pin | 2.2 |
 | 12 gân | 9.6 |
 | Hub trên + vòng đế | 4.7 |
@@ -155,9 +162,10 @@ JLC lắp **60 linh kiện**, tất cả ở mặt trên. Pad pin, pad motor và
 | 4 motor 8520 (~4.8g) + 4 cánh | ~21 |
 | Pin 1S 550mAh | ~14 |
 | PCB + linh kiện | ~4 |
+| Module GY-521 + chân header | ~2.5 |
 | Module cảm biến quang học | ~2 |
 | Vít, dây, keo | ~2 |
-| **AUW ước tính** | **~71g** |
+| **AUW ước tính** | **~73g** |
 
 Lực đẩy 8520 + 65mm ở 1S khoảng 30–38g/motor khi pin đầy, giảm khi pin sụt áp. Tổng 120–150g, nên **TWR ≈ 1.7–2.1**. Ước tính treo ở 50–55% ga, khoảng 5A, bay được khoảng 5 phút. Đủ để giữ vị trí trong nhà, nhưng **không dư**. Việc đầu tiên của Tester là đo lực đẩy thật bằng cân.
 
@@ -170,6 +178,10 @@ Lực đẩy 8520 + 65mm ở 1S khoảng 30–38g/motor khi pin đầy, giảm k
 4. **Phải viết thêm code cắt motor khi pin yếu**, không có sẵn để bật. Ngưỡng mặc định LOW 3.2V / CRITICAL 3.0V (`pm_esplane.h`), nhưng `pmSystemShutdown()` đang để trống và trạng thái lowPower vẫn gọi `systemSetCanFly(true)`. Cần làm: ≤ 3.4V thì cảnh báo + hạ cánh tự động, ≤ 3.2V thì tắt motor.
 5. Kênh ADC đo pin bị cố định CH1 (`adc_esp32.c:43`), nên **không được đổi GPIO2**.
 6. Không đổi sang module có PSRAM (N4R2) nếu chưa kiểm lại GPIO33–37.
+7. **Hướng trục IMU (rev B):** GY-521 gắn mặt chip quay lên nên trục Z không bị đảo so với chip gắn thẳng trên board. Trục X/Y của module so với mũi drone có thể khác bố trí gốc của ESP-Drone (trục X của GY-521 vuông góc hay song song với hàng chân tuỳ lô).
+   - Trước khi bay, kiểm trên máy thật: đặt drone nằm phẳng thì az ≈ +1g. Chúc mũi xuống, nghiêng phải, quay phải, rồi so dấu với quy ước firmware.
+   - Nếu lệch thì sửa ánh xạ trục trong đoạn đọc MPU6050 (`sensors_mpu6050_*.c` trong `components/core/crazyflie/hal`).
+   - Kiểm WHO_AM_I = 0x68.
 
 ---
 

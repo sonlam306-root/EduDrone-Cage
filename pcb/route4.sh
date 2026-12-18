@@ -24,7 +24,7 @@ def yd(y): return -int(round((100+y)*1000))
 def rect(kind,layer,x0,y0,x1,y1): return f'    ({kind} "" (rect {layer} {xd(x0)} {yd(y1)} {xd(x1)} {yd(y0)}))\n'
 W2,H2,e=18,22,0.5
 ko=rect('keepout','signal',-W2,-H2,W2,-H2+e)+rect('keepout','signal',-W2,H2-e,W2,H2)+rect('keepout','signal',-W2,-H2,-W2+e,H2)+rect('keepout','signal',W2-e,-H2,W2,H2)
-ko+=rect('via_keepout','signal',-2.2,-2.2,2.2,2.2)
+ko+=rect('via_keepout','signal',-2.2,-2.2,2.2,2.2) if b.FindFootprintByReference('U3') else ''
 i=s.index('    (via "Via[0-3]'); s=s[:i]+ko+s[i:]
 # USB-C: chân B4/B9/B1/B12 trùng toạ độ chân A9/A4/A12/A1 -> bỏ khỏi DSN (KiCad vẫn nối vì pad chồng nhau)
 a=s.index('(image "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"'); e=min(x for x in (s.find('\n    (image', a+10), s.find('\n    (padstack', a+10)) if x > 0)

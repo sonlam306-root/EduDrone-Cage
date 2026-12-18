@@ -1,7 +1,9 @@
-# PCB rev A: mạch chính EduDrone Cage (36 × 44mm, 4 lớp, dày 1.0mm)
+# PCB rev B: mạch chính EduDrone Cage (36 × 44mm, 4 lớp, dày 1.0mm)
 
-![PCB rev A 4 lớp đã đi dây](../docs/images/pcb_rev_a_routed.png)
-*Từ trái: F.Cu (linh kiện), In1 = GND kín, In2 = VBAT kín, B.Cu (tín hiệu + GND).*
+> **Rev B so với rev A:** bỏ chip MPU-6050 QFN-24 (khó hàn tay, LCSC hết hàng). Thay bằng hàng 8 lỗ 2.54mm (J9) cho **module GY-521** gắn ở mặt dưới. Rev A không đặt.
+
+![PCB rev B 4 lớp đã đi dây](../docs/images/pcb_rev_b_routed.png)
+*Từ trái: F.Cu (linh kiện), In1 = GND kín, In2 = VBAT kín, B.Cu (tín hiệu + GND, khung module GY-521 trên lụa mặt dưới).*
 
 ## Trạng thái
 | Bước | Trạng thái |
@@ -14,7 +16,7 @@
 | Fanout trước khi autoroute (`prefanout.py`): pad pin 8 via, source MOSFET 4 via, catốt diode flyback 2 via, pad motor (+) 2 via trong pad, mọi pad GND/VBAT của linh kiện nhỏ 1 via | ✅ |
 | **Đi dây** (`route4.sh`: Freerouting 1.9.0 + `finish_routing.py`) | ✅ **DRC: 0 chỗ chưa nối, 0 lỗi khe hở, 0 lỗi nối nhiệt** (chỉ còn cảnh báo lụa) |
 | Gerber 4 lớp + khoan + paste + BOM + CPL | ✅ `python3 export_fab.py` → `pcb/fab/` |
-| Reviewer vòng 3 (board 4 lớp) | ✅ mạch, mặt phẳng, DRC đạt. Lỗi chặn duy nhất (paste trên pad hàn tay J1/J5–J8) đã sửa: 2 footprint Arden không còn lớp paste |
+| Reviewer rev B | ✅ mạch, mặt phẳng, nguồn VSYS cho GY-521, DRC, fab đạt. Lỗi chặn (lắp module chip quay xuống làm lật gương thứ tự chân) đã xử lý: chốt cách gắn **chip quay lên**, ghi rõ trên lụa và tài liệu |
 
 ## File
 | File | Vai trò |
@@ -43,7 +45,10 @@ python3 export_fab.py
 
 ## Bố trí (gốc = tâm PCB, −y = phía trước)
 - **U1 ESP32-S3-MINI-1** ở mép trước, **vùng anten thò ra ngoài mép PCB**. Rule-area của footprint cấm đồng ở phần còn lại trên board, ở mọi lớp.
-- **U3 MPU-6050** ở tâm (0, 0), trùng tâm khung. Không via dưới chip (±2.2mm).
+- **J9 = hàng 8 lỗ GY-521** ở y = +4 (ngay sau tâm), chân 1 (VCC) bên trái. Thứ tự: VCC, GND, SCL, SDA, XDA, XCL, AD0, INT; tên chân in ở cả hai mặt.
+  - Module gắn **mặt dưới**, **mặt chip quay LÊN (vào board)**, nhựa header 2.5mm ở giữa, thân chìa về phía trước (khung 21×16 vẽ trên lụa mặt dưới). Chip MPU nằm khoảng (0, −2.7).
+  - **Lật module chip quay xuống thì thứ tự chân bị lật gương: INT dính VSYS.** Header phải hàn với phần nhựa ở mặt có chip.
+  - VCC = VSYS, AD0 = GND (0x68). Không có điện trở kéo lên I2C0 trên board (module có sẵn).
 - 4 cụm motor (pad hàn + AO3400A + PMEG4030ER + R gate) ở 4 góc, pad motor sát mép trái/phải. M1 trước-phải, M2 sau-phải, M3 sau-trái, M4 trước-trái (khớp mixer ESP-Drone).
 - **USB-C** ở mép sau, giữa. Pad pin (J1) phía sau-trái. Mạch nguồn (LDO U2, AO3401A Q5, B5819W D5) phía sau-phải.
 - **J3** = cổng board cảm biến quang học (SH 1.0, 8P đứng) ở mép trái. **Chân 1 = GND** (cạnh pad giữ), rồi 3V3, MISO, MOSI, SCK, CS0, SDA1, SCL1. **Bấm cáp theo thứ tự này.**
@@ -60,17 +65,16 @@ python3 export_fab.py
 - Pad motor J5–J8 có **via ngay trong pad (+)**: pad này hàn dây bằng tay, footprint không có lớp paste (stencil không có lỗ ở J1, J5–J8), nên via trong pad không gây hút thiếc khi reflow.
 
 ## Lưu ý đặt hàng
-- **PCBA một mặt** (mọi SMD ở mặt trên). J1, J5–J8, TP1–TP5 đã đánh dấu loại khỏi BOM/CPL.
+- **PCBA một mặt** (mọi SMD ở mặt trên). J1, J5–J8, J9 (GY-521), TP1–TP5 đã đánh dấu loại khỏi BOM/CPL.
 - Tụ C100 polymer 220µF loại 3528 (case B), chọn polymer, **không dùng tantalum MnO2**.
-- **MPU-6050 (C24112) đang hết hàng trên LCSC, giá khoảng 12.7 USD.** Kiểm tồn kho trước khi đặt, hoặc cân nhắc đổi IMU (nhớ đổi driver firmware).
-- CPL dùng **cùng gốc toạ độ với Gerber** (toạ độ tuyệt đối, Y lật lên). Vẫn nên kiểm xoay trên trình xem của JLC, nhất là U1, U3, Q, D và J2.
+- CPL dùng **cùng gốc toạ độ với Gerber** (toạ độ tuyệt đối, Y lật lên). Vẫn nên kiểm xoay trên trình xem của JLC, nhất là U1, Q, D và J2.
 - BOM mới có mã LCSC cho 7 linh kiện chính. Linh kiện thụ động (R/C 0402/0805) điền bằng BOM Tool của JLC nếu đặt PCBA; tự lắp thì không cần.
 
 ## Đặt hàng (giống KD-GW: PCB + stencil thép, tự lắp; hoặc JLC lắp sẵn)
 ```bash
 python3 export_fab.py     # tự chạy DRC trước; còn lỗi hoặc chưa đi dây xong thì dừng, không xuất
 ```
-Kết quả nằm trong `pcb/fab/`: `EduDrone-Cage-revA-gerber.zip`, `-BOM.csv`, `-CPL.csv` và `drc.rpt`.
+Kết quả nằm trong `pcb/fab/`: `EduDrone-Cage-revB-gerber.zip`, `-BOM.csv`, `-CPL.csv` và `drc.rpt`.
 
 **Thông số đặt PCB trên JLC**
 | Mục | Chọn |
@@ -81,15 +85,15 @@ Kết quả nằm trong `pcb/fab/`: `EduDrone-Cage-revA-gerber.zip`, `-BOM.csv`,
 | Impedance control / Layer stackup | Không cần / để mặc định của JLC (JLC04101H-7628) |
 | Outer / inner copper | 1 oz / 0.5 oz (mặc định) |
 | Via covering | Tented (mặc định) |
-| Surface Finish | **ENIG**: phẳng, dễ hàn QFN-24 0.5mm (MPU) và pad LGA của ESP32-S3-MINI-1. HASL lồi, dễ gây chập/hở |
+| Surface Finish | **ENIG**: phẳng, dễ hàn pad LGA của ESP32-S3-MINI-1 và 0402. HASL lồi, dễ gây chập/hở |
 | Min via | 0.3 mm khoan / 0.6 mm pad |
 | Mark on PCB | **Remove Mark**: không in mã đơn JLC lên board (board chỉ có chữ Arden) |
 
 **Stencil (tự lắp như KD-GW)**
-- Đặt **SMT-Stencil**, chỉ mặt **Top** (mọi SMD ở mặt trên), thép **0.10 mm**. 0402, QFN 0.5mm và LGA cần lớp paste mỏng; 0.12mm dễ chập chân MPU.
+- Đặt **SMT-Stencil**, chỉ mặt **Top** (mọi SMD ở mặt trên), thép **0.10 mm**. 0402 và LGA cần lớp paste mỏng.
 - Lớp paste lấy từ `F_Paste` trong zip Gerber.
-- Thứ tự hàn gợi ý: in paste → đặt U1, U3 trước → linh kiện nhỏ → hot plate/hot air → hàn tay J1, J5–J8 (pad dây) → kiểm 3V3 không chập GND trước khi cắm USB.
+- Thứ tự hàn gợi ý: in paste → đặt U1 trước → linh kiện nhỏ → hot plate/hot air → kiểm 3V3 không chập GND → hàn tay GY-521 (mặt dưới, **chip quay lên vào board**, cắm đúng VCC vào lỗ có chữ VCC; cắt chân sát mặt dưới module, dán Kapton) → hàn J1, J5–J8 (pad dây) → cắm USB.
 
 **Hoặc JLC lắp sẵn (PCBA)**: tải thêm BOM + CPL. Kiểm xoay linh kiện trên trình xem của JLC.
 
-**MPU-6050:** ESP-Drone chỉ có driver MPU6050 (`components/drivers/i2c_devices/mpu6050`), nên giữ nguyên chip để khỏi sửa firmware. LCSC đang hết hàng (C24112): mua chip QFN-24 rời ở nhà cung cấp tin cậy và kiểm `WHO_AM_I = 0x68` khi lên mạch, vì hàng nhái rất nhiều.
+**GY-521:** ESP-Drone chỉ có driver MPU6050, nên module GY-521 chạy với firmware sẵn có. Chip quay lên nên trục Z không đảo; vẫn phải kiểm hướng X/Y so với mũi drone, xem `hardware/HARDWARE.md` mục 7. Kiểm `WHO_AM_I = 0x68` khi lên mạch vì hàng nhái nhiều.

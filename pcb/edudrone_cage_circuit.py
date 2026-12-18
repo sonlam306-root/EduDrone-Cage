@@ -97,17 +97,15 @@ R("100k", VBAT, VSENSE, near="U1:6"); R("100k", VSENSE, GND, near="U1:6"); C("10
 # ---------------------------------------------------------------- IMU MPU-6050 (I2C0: SDA11 SCL10, INT12)
 SDA0, SCL0, MPU_INT = Net("I2C0_SDA"), Net("I2C0_SCL"), Net("MPU_INT")
 U1[f"GPIO{11}"] += SDA0; U1[f"GPIO{10}"] += SCL0; U1[f"GPIO{12}"] += MPU_INT
-U3 = Part("Sensor_Motion", "MPU-6050", footprint="Sensor_Motion:InvenSense_QFN-24_4x4mm_P0.5mm", ref="U3", tag="U3")
-U3["VDD", "VLOGIC"] += V3
-U3["GND", "AD0", "FSYNC", "CLKIN"] += GND
-U3["SDA"] += SDA0; U3["SCL"] += SCL0; U3["INT"] += MPU_INT
-REGOUT, CPOUT = Net("MPU_REGOUT"), Net("MPU_CPOUT")
-U3["REGOUT"] += REGOUT; U3["CPOUT"] += CPOUT
-C("100n", REGOUT, GND); C("2.2n", CPOUT, GND)
-C("100n", V3, GND, near="MPU"); C("10n", V3, GND, near="MPU")
-for p in U3.pins:
-    if p.name in ("NC", "RESV", "AUX_DA", "AUX_CL") and not p.nets: p += NC
-R("4.7k", V3, SDA0); R("4.7k", V3, SCL0)     # pull-up nội bị tắt trong i2c_drv.c
+# Rev B: IMU là module GY-521 (MPU-6050) hàn rời. Module gắn ở MẶT DƯỚI board, mặt linh kiện (chip) quay LÊN
+# vào board, nhựa header 2.5mm nằm giữa; 8 chân header xuyên lên mặt trên. GY-521 có LDO 3.3V và điện trở kéo lên I2C riêng.
+J9 = Part("Connector_Generic", "Conn_01x08", value="GY-521 (MPU-6050)", ref="J9", tag="J9",
+          footprint="Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical")
+J9[1:8] += VSYS, GND, SCL0, SDA0, NC, NC, GND, MPU_INT   # VCC GND SCL SDA XDA XCL AD0 INT
+# XDA/XCL (I2C phụ) không dùng: lỗ vẫn có để hàn giữ chân module.
+J9.dnp = True     # chân header đi theo module, tự hàn tay -> không nằm trong BOM/CPL
+# VCC lấy VSYS (3.5–4.7V) cho LDO riêng của module -> nguồn IMU tách khỏi nhiễu Wi-Fi của 3V3.
+# AD0 buộc GND -> địa chỉ 0x68 (mặc định của ESP-Drone). Không gắn pull-up I2C0 trên mạch chính (module đã có).
 
 # ---------------------------------------------------------------- 4 driver motor (AO3400A + PMEG4030ER)
 for i, gpio in enumerate([5, 6, 3, 4], start=1):

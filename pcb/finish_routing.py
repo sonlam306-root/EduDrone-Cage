@@ -118,8 +118,10 @@ for fp in b.GetFootprints():
     for z in fp.Zones():
         if z.GetIsRuleArea() and (z.GetDoNotAllowVias() or z.GetDoNotAllowCopperPour()):
             bb = z.GetBoundingBox(); keep.append((T(bb.GetLeft())-OX, T(bb.GetTop())-OY, T(bb.GetRight())-OX, T(bb.GetBottom())-OY))
-u3 = b.FindFootprintByReference("U3").GetBoundingBox()
-keep.append((T(u3.GetLeft())-OX-0.3, T(u3.GetTop())-OY-0.3, T(u3.GetRight())-OX+0.3, T(u3.GetBottom())-OY+0.3))
+_u3 = b.FindFootprintByReference("U3")            # chỉ rev A (chip MPU trên board)
+if _u3:
+    u3 = _u3.GetBoundingBox()
+    keep.append((T(u3.GetLeft())-OX-0.3, T(u3.GetTop())-OY-0.3, T(u3.GetRight())-OX+0.3, T(u3.GetBottom())-OY+0.3))
 
 ALL_PADS = []
 for _fp in b.GetFootprints():
@@ -520,7 +522,7 @@ def wire_pad_vias():
 
 if FOUR:
     # U3 (MPU-6050): chân AD0/FSYNC/CLKIN chỉ buộc mức GND, dưới U3 cấm via -> nối đặc với vùng đồng (không nan nhiệt)
-    for _p in b.FindFootprintByReference("U3").Pads():
+    for _p in (b.FindFootprintByReference("U3").Pads() if b.FindFootprintByReference("U3") else []):
         if _p.GetNetname() == "GND" and _p.GetNumber() != "25": _p.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
     for _r in ("J5", "J6", "J7", "J8"):        # via trong pad đã đặt ở prefanout.py; chỉ cần nối đặc với vùng đồng
         _f = b.FindFootprintByReference(_r)

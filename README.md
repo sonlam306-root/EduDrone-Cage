@@ -13,12 +13,12 @@ Drone nhỏ có **lồng cầu bảo vệ** cho dự án EduDrone: học sinh TH
 | Mục | Giá trị |
 |---|---|
 | MCU | ESP32-S3-MINI-1-N8, nạp qua USB-C trực tiếp |
-| IMU | MPU6050 |
+| IMU | MPU6050 (module GY-521 hàn rời, từ rev B) |
 | Giữ vị trí | PMW3901 (cảm biến quang học) + VL53L1X (ToF), module có sẵn |
 | Motor / cánh | 4× coreless 8520, cánh 65mm, driver AO3400A |
 | Pin | LiPo 1S 550mAh ≥ 20C, giắc BT2.0 |
 | Lồng | Cầu Ø186mm, 12 gân in phẳng, mép cánh cách lồng 7mm |
-| Khối lượng | Phần in 26.7g, AUW ước tính ~71g |
+| Khối lượng | Phần in 26.7g, AUW ước tính ~73g |
 | Firmware | ESP-Drone, target `esp32s3`, cấu hình `TARGET_ESP32_S2_DRONE_V1_2` (giữ nguyên bảng chân mặc định) |
 
 ## Cấu trúc

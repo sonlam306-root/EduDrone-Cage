@@ -7,9 +7,9 @@ Xuất hồ sơ sản xuất JLC cho EduDrone Cage từ board ĐÃ ĐI DÂY.
 
 Kết quả trong pcb/fab/:
   gerber/                     Gerber 4 lớp (F.Cu / In1.Cu GND / In2.Cu VBAT / B.Cu) + mask + silk + paste (dùng làm stencil) + viền + khoan Excellon
-  EduDrone-Cage-revA-gerber.zip   tải lên JLC (PCB + stencil)
-  EduDrone-Cage-revA-BOM.csv      BOM JLC PCBA (Comment, Designator, Footprint, LCSC Part #), đã loại DNP
-  EduDrone-Cage-revA-CPL.csv      CPL JLC (Designator, Mid X, Mid Y, Layer, Rotation), đã loại DNP
+  EduDrone-Cage-revB-gerber.zip   tải lên JLC (PCB + stencil)
+  EduDrone-Cage-revB-BOM.csv      BOM JLC PCBA (Comment, Designator, Footprint, LCSC Part #), đã loại DNP
+  EduDrone-Cage-revB-CPL.csv      CPL JLC (Designator, Mid X, Mid Y, Layer, Rotation), đã loại DNP
 """
 import os, sys, csv, re, shutil, subprocess, zipfile, collections
 import pcbnew
@@ -17,14 +17,14 @@ import pcbnew
 HERE = os.path.dirname(os.path.abspath(__file__))
 PCB = os.path.join(HERE, "edudrone_cage.kicad_pcb")
 OUT = os.path.join(HERE, "fab"); GER = os.path.join(OUT, "gerber")
-NAME = "EduDrone-Cage-revA"
+NAME = "EduDrone-Cage-revB"
 FORCE = "--force" in sys.argv
 
 LCSC = {"ESP32-S3-MINI-1-N8": "C2913206", "ME6211C33M5G-N": "C82942", "AO3400A": "C20917",
         "AO3401A": "C15127", "B5819W": "C8598", "MPU-6050": "C24112", "TYPE-C-31-M-12": "C165948"}
 
 board = pcbnew.LoadBoard(PCB)
-FILLED = "/tmp/EduDrone-Cage-revA.kicad_pcb"   # tên file quyết định tên Gerber
+FILLED = "/tmp/EduDrone-Cage-revB.kicad_pcb"   # tên file quyết định tên Gerber
 
 # ---- 1. board phải đi dây xong + DRC sạch
 pcbnew.ZONE_FILLER(board).Fill(board.Zones())
