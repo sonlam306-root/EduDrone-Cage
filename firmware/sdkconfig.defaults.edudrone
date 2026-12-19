@@ -28,3 +28,6 @@ CONFIG_WS2812_COUNT=8
 # Wi-Fi: SSID becomes EDUDRONE-<MAC>; change the password before using it in class
 CONFIG_WIFI_BASE_SSID="EDUDRONE"
 CONFIG_WIFI_PASSWORD="12345678"
+
+# 8MB flash: app partition 1.5MB (bản 1MB mặc định chỉ còn 8% trống)
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
