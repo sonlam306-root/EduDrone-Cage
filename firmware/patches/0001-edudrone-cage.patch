@@ -1,0 +1,898 @@
+From 42cd30ea52c6bb47aa4839086ce434d35aea9f6e Mon Sep 17 00:00:00 2001
+From: EduDrone <noreply@example.com>
+Date: Sat, 19 Dec 2026 09:06:37 +0700
+Subject: [PATCH] EduDrone Cage: 8520 profile, IMU mount option, battery guard,
+ WS2812 LED show
+
+---
+ CMakeLists.txt                                |   1 +
+ components/core/crazyflie/CMakeLists.txt      |   4 +-
+ .../hal/src/sensors_mpu6050_hm5883L_ms5611.c  |  40 +++-
+ .../modules/interface/battery_guard.h         |  32 +++
+ .../crazyflie/modules/interface/ledshow.h     |   9 +
+ .../crazyflie/modules/src/battery_guard.c     | 211 ++++++++++++++++++
+ .../core/crazyflie/modules/src/ledshow.c      | 160 +++++++++++++
+ .../modules/src/position_controller_pid.c     |   7 +-
+ .../core/crazyflie/modules/src/stabilizer.c   |   5 +-
+ .../core/crazyflie/modules/src/system.c       |   2 +
+ .../drivers/general/ws2812/CMakeLists.txt     |   3 +
+ .../drivers/general/ws2812/include/ws2812.h   |  15 ++
+ components/drivers/general/ws2812/ws2812.c    | 102 +++++++++
+ main/Kconfig.projbuild                        |  78 +++++++
+ 14 files changed, 663 insertions(+), 6 deletions(-)
+ create mode 100644 components/core/crazyflie/modules/interface/battery_guard.h
+ create mode 100644 components/core/crazyflie/modules/interface/ledshow.h
+ create mode 100644 components/core/crazyflie/modules/src/battery_guard.c
+ create mode 100644 components/core/crazyflie/modules/src/ledshow.c
+ create mode 100644 components/drivers/general/ws2812/CMakeLists.txt
+ create mode 100644 components/drivers/general/ws2812/include/ws2812.h
+ create mode 100644 components/drivers/general/ws2812/ws2812.c
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 9f2d546..658b316 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -12,6 +12,7 @@ list(APPEND EXTRA_COMPONENT_DIRS
+      "${CMAKE_CURRENT_LIST_DIR}/components/drivers/general/led"
+      "${CMAKE_CURRENT_LIST_DIR}/components/drivers/general/motors"
+      "${CMAKE_CURRENT_LIST_DIR}/components/drivers/general/wifi"
++     "${CMAKE_CURRENT_LIST_DIR}/components/drivers/general/ws2812"
+      "${CMAKE_CURRENT_LIST_DIR}/components/drivers/i2c_bus"
+      "${CMAKE_CURRENT_LIST_DIR}/components/drivers/i2c_devices/eeprom"
+      "${CMAKE_CURRENT_LIST_DIR}/components/drivers/i2c_devices/hmc5883l"
+diff --git a/components/core/crazyflie/CMakeLists.txt b/components/core/crazyflie/CMakeLists.txt
+index 4358a86..94f6a8a 100644
+--- a/components/core/crazyflie/CMakeLists.txt
++++ b/components/core/crazyflie/CMakeLists.txt
+@@ -36,6 +36,8 @@ idf_component_register(SRCS "./hal/src/buzzer.c"
+                 "./modules/src/app_handler.c" 
+                 "./modules/src/app_channel.c" 
+                 "./modules/src/attitude_pid_controller.c"
++                "./modules/src/battery_guard.c"
++                "./modules/src/ledshow.c"
+                 "./modules/src/comm.c"
+                 "./modules/src/commander.c"
+                 "./modules/src/console.c"
+@@ -95,7 +97,7 @@ idf_component_register(SRCS "./hal/src/buzzer.c"
+                 "./utils/src/version.c"
+                 "./utils/src/rateSupervisor.c"
+                 INCLUDE_DIRS "./hal/interface" "./modules/interface" "./utils/interface"
+-                REQUIRES i2c_bus deck mpu6050 ms5611 hmc5883l pmw3901 vl53l1 vl53l0 platform config led eeprom dsp_lib motors adc esp_timer esp_driver_gpio ${crazyflie_transport_requires})
++                REQUIRES i2c_bus deck ws2812 mpu6050 ms5611 hmc5883l pmw3901 vl53l1 vl53l0 platform config led eeprom dsp_lib motors adc esp_timer esp_driver_gpio ${crazyflie_transport_requires})
+ 
+ idf_component_get_property( FREERTOS_ORIG_INCLUDE_PATH freertos ORIG_INCLUDE_PATH)
+ target_include_directories(${COMPONENT_TARGET} PUBLIC
+diff --git a/components/core/crazyflie/hal/src/sensors_mpu6050_hm5883L_ms5611.c b/components/core/crazyflie/hal/src/sensors_mpu6050_hm5883L_ms5611.c
+index 9251648..ab6b5bf 100644
+--- a/components/core/crazyflie/hal/src/sensors_mpu6050_hm5883L_ms5611.c
++++ b/components/core/crazyflie/hal/src/sensors_mpu6050_hm5883L_ms5611.c
+@@ -27,6 +27,7 @@
+  * 2016.06.15: Initial version by Mike Hamer, http://mikehamer.info
+  */
+ #include <math.h>
++#include <stdint.h>
+ 
+ #include "FreeRTOS.h"
+ #include "semphr.h"
+@@ -337,6 +338,26 @@ void processMagnetometerMeasurements(const uint8_t *buffer)
+     }
+ }
+ 
++#if !defined(CONFIG_TARGET_ESPLANE_V1) && !defined(CONFIG_IMU_MOUNT_STOCK)
++static inline int16_t imuNeg(int16_t v) { return (v == INT16_MIN) ? INT16_MAX : (int16_t)-v; }
++
++/* Rotate a chip-frame (x, y) pair into the body frame for the selected mounting. */
++static inline void imuMountRotate(int16_t cx, int16_t cy, int16_t *bx, int16_t *by)
++{
++#if defined(CONFIG_IMU_MOUNT_YAW0)
++    *bx = cx;          *by = cy;
++#elif defined(CONFIG_IMU_MOUNT_YAW90)
++    *bx = imuNeg(cy);  *by = cx;
++#elif defined(CONFIG_IMU_MOUNT_YAW180)
++    *bx = imuNeg(cx);  *by = imuNeg(cy);
++#elif defined(CONFIG_IMU_MOUNT_YAW270)
++    *bx = cy;          *by = imuNeg(cx);
++#else
++#error "Unknown IMU_MOUNT option"
++#endif
++}
++#endif
++
+ void processAccGyroMeasurements(const uint8_t *buffer)
+ {
+     /*  Note the ordering to correct the rotated 90º IMU coordinate system */
+@@ -351,7 +372,7 @@ void processAccGyroMeasurements(const uint8_t *buffer)
+     gyroRaw.x = (((int16_t)buffer[8]) << 8) | buffer[9];
+     gyroRaw.y = (((int16_t)buffer[10]) << 8) | buffer[11];
+     gyroRaw.z = (((int16_t)buffer[12]) << 8) | buffer[13];
+-#else
++#elif defined(CONFIG_IMU_MOUNT_STOCK)
+     /* sensors step 2.1 read from buffer */
+     accelRaw.y = (((int16_t)buffer[0]) << 8) | buffer[1];
+     accelRaw.x = (((int16_t)buffer[2]) << 8) | buffer[3];
+@@ -359,6 +380,19 @@ void processAccGyroMeasurements(const uint8_t *buffer)
+     gyroRaw.y = (((int16_t)buffer[8]) << 8) | buffer[9];
+     gyroRaw.x = (((int16_t)buffer[10]) << 8) | buffer[11];
+     gyroRaw.z = (((int16_t)buffer[12]) << 8) | buffer[13];
++#else
++    /* EduDrone Cage: chip facing up, chip X rotated by IMU_MOUNT_YAWxx from the nose.
++     * body = Rz(yaw) * chip, body frame X forward, Y left, Z up. */
++    {
++        const int16_t cax = (((int16_t)buffer[0]) << 8) | buffer[1];
++        const int16_t cay = (((int16_t)buffer[2]) << 8) | buffer[3];
++        const int16_t cgx = (((int16_t)buffer[8]) << 8) | buffer[9];
++        const int16_t cgy = (((int16_t)buffer[10]) << 8) | buffer[11];
++        accelRaw.z = (((int16_t)buffer[4]) << 8) | buffer[5];
++        gyroRaw.z = (((int16_t)buffer[12]) << 8) | buffer[13];
++        imuMountRotate(cax, cay, &accelRaw.x, &accelRaw.y);
++        imuMountRotate(cgx, cgy, &gyroRaw.x, &gyroRaw.y);
++    }
+ #endif
+ 
+ #ifdef GYRO_BIAS_LIGHT_WEIGHT
+@@ -374,7 +408,7 @@ void processAccGyroMeasurements(const uint8_t *buffer)
+     }
+ 
+     /* sensors step 2.4 convert  digtal value to physical angle */
+-#ifdef CONFIG_TARGET_ESPLANE_V1
++#if defined(CONFIG_TARGET_ESPLANE_V1) || !defined(CONFIG_IMU_MOUNT_STOCK)
+     sensorData.gyro.x = (gyroRaw.x - gyroBias.x) * SENSORS_DEG_PER_LSB_CFG;
+ #else
+     sensorData.gyro.x = -(gyroRaw.x - gyroBias.x) * SENSORS_DEG_PER_LSB_CFG;
+@@ -385,7 +419,7 @@ void processAccGyroMeasurements(const uint8_t *buffer)
+     /* sensors step 2.5 low pass filter */
+     applyAxis3fLpf((lpf2pData *)(&gyroLpf), &sensorData.gyro);
+ 
+-#ifdef CONFIG_TARGET_ESPLANE_V1
++#if defined(CONFIG_TARGET_ESPLANE_V1) || !defined(CONFIG_IMU_MOUNT_STOCK)
+     accScaled.x = (accelRaw.x) * SENSORS_G_PER_LSB_CFG / accScale;
+ #else
+     accScaled.x = -(accelRaw.x) * SENSORS_G_PER_LSB_CFG / accScale;   
+diff --git a/components/core/crazyflie/modules/interface/battery_guard.h b/components/core/crazyflie/modules/interface/battery_guard.h
+new file mode 100644
+index 0000000..db03744
+--- /dev/null
++++ b/components/core/crazyflie/modules/interface/battery_guard.h
+@@ -0,0 +1,32 @@
++/*
++ * EduDrone Cage: battery guard.
++ *
++ * Upstream ESP-Drone only warns on low battery (pmSystemShutdown() is empty and the
++ * lowPower state still allows flight). The guard runs in the stabilizer loop:
++ *   - battery below LOW for 3 s       -> land (descend / ramp thrust down)
++ *   - battery below CRITICAL for 1 s  -> land faster, cut motors after 5 s at most
++ *   - landed (or never took off)      -> motors latched off
++ *   - latch released only when the resting voltage is above REARM and the pilot
++ *     throttle is at zero, so the motors never jump on unexpectedly.
++ */
++#pragma once
++
++#include <stdbool.h>
++#include <stdint.h>
++#include "stabilizer_types.h"
++
++typedef enum {
++  batteryGuardOk = 0,
++  batteryGuardLanding = 1,
++  batteryGuardCut = 2,
++} batteryGuardState_t;
++
++void batteryGuardInit(void);
++
++/* Call every stabilizer tick (1 kHz) after the setpoint is known; may lower the setpoint. */
++void batteryGuardUpdateSetpoint(setpoint_t *setpoint, const state_t *state, uint32_t tick);
++
++/* True when the motors must be stopped. */
++bool batteryGuardMotorsCut(void);
++
++batteryGuardState_t batteryGuardGetState(void);
+diff --git a/components/core/crazyflie/modules/interface/ledshow.h b/components/core/crazyflie/modules/interface/ledshow.h
+new file mode 100644
+index 0000000..a75cc2c
+--- /dev/null
++++ b/components/core/crazyflie/modules/interface/ledshow.h
+@@ -0,0 +1,9 @@
++/*
++ * EduDrone Cage: LED show on the WS2812 strip (J4, GPIO13).
++ * Controlled from the app through the CRTP parameter group "ledshow".
++ */
++#pragma once
++#include <stdbool.h>
++
++void ledshowInit(void);
++bool ledshowTest(void);
+diff --git a/components/core/crazyflie/modules/src/battery_guard.c b/components/core/crazyflie/modules/src/battery_guard.c
+new file mode 100644
+index 0000000..58841f8
+--- /dev/null
++++ b/components/core/crazyflie/modules/src/battery_guard.c
+@@ -0,0 +1,211 @@
++/*
++ * EduDrone Cage: battery guard. See battery_guard.h.
++ */
++#include <math.h>
++#include "sdkconfig.h"
++#include "battery_guard.h"
++#include "pm_esplane.h"
++#include "system.h"
++#include "log.h"
++#include "param.h"
++#define DEBUG_MODULE "BATG"
++#include "debug_cf.h"
++
++#ifdef CONFIG_BATTERY_GUARD
++#define BG_LOW_MV_DEFAULT      CONFIG_BATTERY_GUARD_LOW_MV
++#define BG_CRIT_MV_DEFAULT     CONFIG_BATTERY_GUARD_CRITICAL_MV
++#define BG_REARM_MV_DEFAULT    CONFIG_BATTERY_GUARD_REARM_MV
++#define BG_ENABLE_DEFAULT      1
++#else
++#define BG_LOW_MV_DEFAULT      3300
++#define BG_CRIT_MV_DEFAULT     3100
++#define BG_REARM_MV_DEFAULT    3650
++#define BG_ENABLE_DEFAULT      0
++#endif
++
++#define BG_TICK_HZ             1000      /* stabilizer loop rate */
++#define BG_LOW_HOLD_MS         3000
++#define BG_CRIT_HOLD_MS        1000
++#define BG_NO_BATTERY_V        2.5f      /* below this: no battery (USB only) -> ignore */
++#define BG_DESCENT_MPS         0.25f     /* landing speed in altitude-hold modes */
++#define BG_DESCENT_FAST_MPS    0.50f
++#define BG_MANUAL_RAMP_S       5.0f      /* manual-thrust mode: thrust cap 100% -> 0 */
++#define BG_MANUAL_RAMP_FAST_S  2.5f
++#define BG_LANDED_Z_M          0.10f
++#define BG_LANDED_HOLD_MS      500
++#define BG_LANDING_TIMEOUT_MS  10000
++#define BG_CRIT_CUT_MS         5000
++#define BG_IDLE_THRUST         1.0f
++
++static uint8_t  enable = BG_ENABLE_DEFAULT;
++static uint16_t lowMv = BG_LOW_MV_DEFAULT;
++static uint16_t critMv = BG_CRIT_MV_DEFAULT;
++static uint16_t rearmMv = BG_REARM_MV_DEFAULT;
++
++static uint8_t  guardState = batteryGuardOk;
++static uint16_t vbatMv;
++static uint32_t lowSinceMs, critSinceMs;
++static bool     lowActive, critActive, critSeen;
++static uint32_t landStartMs, landedSinceMs;
++static float    landZ0, thrustCap0;
++static bool     isInit;
++
++static inline uint32_t tickToMs(uint32_t tick) { return (uint32_t)(((uint64_t)tick * 1000u) / BG_TICK_HZ); }
++
++void batteryGuardInit(void)
++{
++  if (isInit) {
++    return;
++  }
++  guardState = batteryGuardOk;
++  isInit = true;
++}
++
++static bool isFlying(const setpoint_t *sp)
++{
++  if (!systemIsArmed()) {
++    return false;
++  }
++  if (sp->mode.z == modeDisable) {
++    return sp->thrust > BG_IDLE_THRUST;
++  }
++  return true;   /* altitude / velocity setpoint active: assume airborne */
++}
++
++static void enterLanding(const setpoint_t *sp, const state_t *st, uint32_t nowMs)
++{
++  guardState = batteryGuardLanding;
++  landStartMs = nowMs;
++  landedSinceMs = 0;
++  landZ0 = st->position.z;
++  thrustCap0 = sp->thrust;
++  DEBUG_PRINTW("battery %u mV: auto-landing\n", vbatMv);
++}
++
++static void enterCut(void)
++{
++  guardState = batteryGuardCut;
++  systemSetCanFly(false);
++  DEBUG_PRINTW("battery %u mV: motors cut until recharged\n", vbatMv);
++}
++
++void batteryGuardUpdateSetpoint(setpoint_t *sp, const state_t *st, uint32_t tick)
++{
++  if (!enable) {
++    guardState = batteryGuardOk;
++    return;
++  }
++  const uint32_t nowMs = tickToMs(tick);
++  const float thrustIn = sp->thrust;
++  const bool throttleZero = (sp->mode.z == modeDisable) && (thrustIn <= BG_IDLE_THRUST);
++  const float v = pmGetBatteryVoltage();
++  vbatMv = (uint16_t)(v * 1000.0f);
++  const bool batteryPresent = v > BG_NO_BATTERY_V;
++
++  /* sustained-threshold detection (filters short sags when motors spin up) */
++  if (batteryPresent && vbatMv < lowMv) {
++    if (!lowActive) { lowActive = true; lowSinceMs = nowMs; }
++  } else {
++    lowActive = false;
++  }
++  if (batteryPresent && vbatMv < critMv) {
++    if (!critActive) { critActive = true; critSinceMs = nowMs; }
++  } else {
++    critActive = false;
++  }
++  const bool low = lowActive && (nowMs - lowSinceMs) >= BG_LOW_HOLD_MS;
++  const bool crit = critActive && (nowMs - critSinceMs) >= BG_CRIT_HOLD_MS;
++  if (crit) {
++    critSeen = true;
++  }
++
++  switch (guardState) {
++    case batteryGuardOk:
++      if (low || crit) {
++        if (isFlying(sp)) {
++          critSeen = crit;
++          enterLanding(sp, st, nowMs);
++        } else {
++          enterCut();           /* never take off on a flat battery */
++        }
++      }
++      break;
++
++    case batteryGuardLanding: {
++      const float t = (nowMs - landStartMs) / 1000.0f;
++      if (sp->mode.z == modeAbs) {
++        const float rate = critSeen ? BG_DESCENT_FAST_MPS : BG_DESCENT_MPS;
++        const float zTarget = fmaxf(0.0f, landZ0 - rate * t);
++        if (sp->position.z > zTarget) {
++          sp->position.z = zTarget;
++        }
++      } else if (sp->mode.z == modeVelocity) {
++        const float rate = critSeen ? BG_DESCENT_FAST_MPS : BG_DESCENT_MPS;
++        if (sp->velocity.z > -rate) {
++          sp->velocity.z = -rate;
++        }
++      } else {
++        const float rampS = critSeen ? BG_MANUAL_RAMP_FAST_S : BG_MANUAL_RAMP_S;
++        const float cap = thrustCap0 * fmaxf(0.0f, 1.0f - t / rampS);
++        if (sp->thrust > cap) {
++          sp->thrust = cap;
++        }
++      }
++
++      bool landed;
++      if (sp->mode.z == modeDisable) {
++        landed = sp->thrust <= BG_IDLE_THRUST;
++      } else {
++        if (st->position.z < BG_LANDED_Z_M) {
++          if (landedSinceMs == 0) { landedSinceMs = nowMs ? nowMs : 1; }
++        } else {
++          landedSinceMs = 0;
++        }
++        landed = landedSinceMs && (nowMs - landedSinceMs) >= BG_LANDED_HOLD_MS;
++      }
++      const uint32_t landingMs = nowMs - landStartMs;
++      if (landed || !systemIsArmed() || landingMs > BG_LANDING_TIMEOUT_MS ||
++          (critSeen && landingMs > BG_CRIT_CUT_MS)) {
++        enterCut();
++      }
++      break;
++    }
++
++    case batteryGuardCut:
++      /* hold everything at zero: no thrust, no altitude/velocity target */
++      sp->thrust = 0;
++      sp->mode.z = modeDisable;
++      /* release only on a recovered resting voltage, with the pilot throttle at zero
++       * (or disarmed), so the motors never start on their own */
++      if (batteryPresent && vbatMv > rearmMv && !lowActive && !critActive &&
++          (throttleZero || !systemIsArmed())) {
++        guardState = batteryGuardOk;
++        critSeen = false;
++        systemSetCanFly(true);
++        DEBUG_PRINTI("battery %u mV: re-armed\n", vbatMv);
++      }
++      break;
++  }
++}
++
++bool batteryGuardMotorsCut(void)
++{
++  return enable && guardState == batteryGuardCut;
++}
++
++batteryGuardState_t batteryGuardGetState(void)
++{
++  return (batteryGuardState_t)guardState;
++}
++
++LOG_GROUP_START(batGuard)
++LOG_ADD(LOG_UINT8, state, &guardState)
++LOG_ADD(LOG_UINT16, vbatMv, &vbatMv)
++LOG_GROUP_STOP(batGuard)
++
++PARAM_GROUP_START(batGuard)
++PARAM_ADD(PARAM_UINT8, enable, &enable)
++PARAM_ADD(PARAM_UINT16, lowMv, &lowMv)
++PARAM_ADD(PARAM_UINT16, critMv, &critMv)
++PARAM_ADD(PARAM_UINT16, rearmMv, &rearmMv)
++PARAM_GROUP_STOP(batGuard)
+diff --git a/components/core/crazyflie/modules/src/ledshow.c b/components/core/crazyflie/modules/src/ledshow.c
+new file mode 100644
+index 0000000..39fb257
+--- /dev/null
++++ b/components/core/crazyflie/modules/src/ledshow.c
+@@ -0,0 +1,160 @@
++/*
++ * EduDrone Cage: LED show task.
++ *
++ * Params (group "ledshow"):
++ *   mode       0 off, 1 solid, 2 blink, 3 breathe, 4 rainbow, 5 battery colour (default),
++ *              6 chase
++ *   r, g, b    colour for solid / blink / breathe / chase
++ *   bright     global brightness 0-255 (default 48: 8 LEDs at full white draw ~0.5 A)
++ *   periodMs   period for blink / breathe / rainbow / chase
++ * Safety override: while the battery guard is landing or has cut the motors the strip
++ * blinks red, whatever the mode.
++ */
++#include <math.h>
++#include <stdint.h>
++#include "sdkconfig.h"
++#include "FreeRTOS.h"
++#include "task.h"
++#include "ledshow.h"
++#include "battery_guard.h"
++#include "pm_esplane.h"
++#include "param.h"
++#define DEBUG_MODULE "LEDSHOW"
++#include "debug_cf.h"
++
++#ifdef CONFIG_WS2812_ENABLE
++#include "ws2812.h"
++
++#define LEDSHOW_RATE_HZ    30
++#define LEDSHOW_STACK      3072
++#define LEDSHOW_PRI        1
++
++enum { modeOff = 0, modeSolid, modeBlink, modeBreathe, modeRainbow, modeBattery, modeChase, modeCount };
++
++static uint8_t mode = modeBattery;
++static uint8_t colR = 0, colG = 80, colB = 255;
++static uint8_t bright = 48;
++static uint16_t periodMs = 1000;
++static bool isInit;
++
++static inline uint8_t scale(uint8_t c, uint16_t k) { return (uint8_t)(((uint32_t)c * k) / 255u); }
++
++static void put(uint16_t i, uint8_t r, uint8_t g, uint8_t b, uint16_t k)
++{
++    const uint16_t kk = (uint16_t)(((uint32_t)k * bright) / 255u);
++    ws2812Set(i, scale(r, kk), scale(g, kk), scale(b, kk));
++}
++
++static void hsv(uint16_t h, uint8_t *r, uint8_t *g, uint8_t *b)   /* h 0..1535, full s/v */
++{
++    const uint8_t x = h & 0xFF;
++    switch ((h >> 8) % 6) {
++        case 0: *r = 255; *g = x; *b = 0; break;
++        case 1: *r = 255 - x; *g = 255; *b = 0; break;
++        case 2: *r = 0; *g = 255; *b = x; break;
++        case 3: *r = 0; *g = 255 - x; *b = 255; break;
++        case 4: *r = x; *g = 0; *b = 255; break;
++        default: *r = 255; *g = 0; *b = 255 - x; break;
++    }
++}
++
++static void render(uint32_t ms)
++{
++    const uint16_t n = ws2812Count();
++    const uint16_t per = periodMs < 100 ? 100 : periodMs;
++    const float phase = (float)(ms % per) / per;      /* 0..1 */
++
++    if (batteryGuardGetState() != batteryGuardOk) {   /* safety override */
++        const bool on = (ms / 250) & 1;
++        for (uint16_t i = 0; i < n; i++) put(i, 255, 0, 0, on ? 255 : 0);
++        return;
++    }
++    switch (mode >= modeCount ? modeBattery : mode) {
++        case modeOff:
++            for (uint16_t i = 0; i < n; i++) ws2812Set(i, 0, 0, 0);
++            break;
++        case modeSolid:
++            for (uint16_t i = 0; i < n; i++) put(i, colR, colG, colB, 255);
++            break;
++        case modeBlink:
++            for (uint16_t i = 0; i < n; i++) put(i, colR, colG, colB, phase < 0.5f ? 255 : 0);
++            break;
++        case modeBreathe: {
++            const uint16_t k = (uint16_t)(127.5f * (1.0f - cosf(2.0f * (float)M_PI * phase)));
++            for (uint16_t i = 0; i < n; i++) put(i, colR, colG, colB, k);
++            break;
++        }
++        case modeRainbow:
++            for (uint16_t i = 0; i < n; i++) {
++                uint8_t r, g, b;
++                hsv((uint16_t)((phase * 1536.0f) + (1536u * i) / n) % 1536, &r, &g, &b);
++                put(i, r, g, b, 255);
++            }
++            break;
++        case modeChase: {
++            const uint16_t head = (uint16_t)(phase * n);
++            for (uint16_t i = 0; i < n; i++) {
++                const uint16_t d = (uint16_t)((head + n - i) % n);
++                put(i, colR, colG, colB, d == 0 ? 255 : (d == 1 ? 80 : (d == 2 ? 20 : 0)));
++            }
++            break;
++        }
++        case modeBattery:
++        default: {
++            const float v = pmGetBatteryVoltage();
++            uint8_t r = 0, g = 0, b = 0;
++            if (v < 2.5f)       { b = 255; }                 /* USB only, no battery */
++            else if (v > 3.8f)  { g = 255; }
++            else if (v > 3.5f)  { r = 255; g = 160; }
++            else                { r = 255; }
++            for (uint16_t i = 0; i < n; i++) put(i, r, g, b, 255);
++            break;
++        }
++    }
++}
++
++static void ledshowTask(void *arg)
++{
++    TickType_t last = xTaskGetTickCount();
++    while (1) {
++        vTaskDelayUntil(&last, pdMS_TO_TICKS(1000 / LEDSHOW_RATE_HZ));
++        render((uint32_t)(xTaskGetTickCount() * portTICK_PERIOD_MS));
++        ws2812Show();
++    }
++}
++
++void ledshowInit(void)
++{
++    if (isInit) {
++        return;
++    }
++    esp_err_t err = ws2812Init(CONFIG_WS2812_PIN, CONFIG_WS2812_COUNT);
++    if (err != ESP_OK) {
++        DEBUG_PRINTW("WS2812 init failed (%d), LED show disabled\n", err);
++        return;
++    }
++    if (xTaskCreate(ledshowTask, "LEDSHOW", LEDSHOW_STACK, NULL, LEDSHOW_PRI, NULL) != pdPASS) {
++        DEBUG_PRINTW("LED show task not created\n");
++        return;
++    }
++    isInit = true;
++}
++
++bool ledshowTest(void)
++{
++    return true;     /* optional peripheral: never block start-up */
++}
++
++PARAM_GROUP_START(ledshow)
++PARAM_ADD(PARAM_UINT8, mode, &mode)
++PARAM_ADD(PARAM_UINT8, r, &colR)
++PARAM_ADD(PARAM_UINT8, g, &colG)
++PARAM_ADD(PARAM_UINT8, b, &colB)
++PARAM_ADD(PARAM_UINT8, bright, &bright)
++PARAM_ADD(PARAM_UINT16, periodMs, &periodMs)
++PARAM_GROUP_STOP(ledshow)
++
++#else  /* !CONFIG_WS2812_ENABLE */
++void ledshowInit(void) {}
++bool ledshowTest(void) { return true; }
++#endif
+diff --git a/components/core/crazyflie/modules/src/position_controller_pid.c b/components/core/crazyflie/modules/src/position_controller_pid.c
+index 5bdfb80..6340853 100644
+--- a/components/core/crazyflie/modules/src/position_controller_pid.c
++++ b/components/core/crazyflie/modules/src/position_controller_pid.c
+@@ -140,7 +140,12 @@ static struct this_s this = {
+   },
+ 
+ //thrustBase should just lift the drone
+-#ifdef CONFIG_MOTOR_BRUSHED_715
++#if defined(CONFIG_MOTOR_BRUSHED_8520)
++  // EduDrone Cage: 8520 + 65mm, ~73g AUW, TWR ~1.7-2.1 -> hover ~50-55% throttle.
++  // Estimate only: tune in hover (param posCtlPid.thrustBase).
++  .thrustBase = 34000,
++  .thrustMin  = 12000,
++#elif defined(CONFIG_MOTOR_BRUSHED_715)
+   #ifdef CONFIG_TARGET_ESP32_S2_DRONE_V1_2
+   .thrustBase = 42000,
+   .thrustMin  = 8000,
+diff --git a/components/core/crazyflie/modules/src/stabilizer.c b/components/core/crazyflie/modules/src/stabilizer.c
+index d7c6c18..f69d357 100644
+--- a/components/core/crazyflie/modules/src/stabilizer.c
++++ b/components/core/crazyflie/modules/src/stabilizer.c
+@@ -42,6 +42,7 @@
+ #include "commander.h"
+ #include "crtp_localization_service.h"
+ #include "sitaw.h"
++#include "battery_guard.h"
+ #include "controller.h"
+ #include "power_distribution.h"
+ //#include "collision_avoidance.h"
+@@ -200,6 +201,7 @@ void stabilizerInit(StateEstimatorType estimator)
+   controllerInit(ControllerTypeAny);
+   powerDistributionInit();
+   sitAwInit();
++  batteryGuardInit();
+   //collisionAvoidanceInit();
+   estimatorType = getStateEstimator();
+   controllerType = getControllerType();
+@@ -307,6 +309,7 @@ static void stabilizerTask(void* param)
+       compressSetpoint();
+ 
+       sitAwUpdateSetpoint(&setpoint, &sensorData, &state);
++      batteryGuardUpdateSetpoint(&setpoint, &state, tick);
+       //collisionAvoidanceUpdateSetpoint(&setpoint, &sensorData, &state, tick);
+ 
+       controller(&control, &setpoint, &sensorData, &state, tick);
+@@ -314,7 +317,7 @@ static void stabilizerTask(void* param)
+       checkEmergencyStopTimeout();
+ 
+       checkStops = systemIsArmed();
+-      if (emergencyStop || (systemIsArmed() == false)) {
++      if (emergencyStop || (systemIsArmed() == false) || batteryGuardMotorsCut()) {
+         powerStop();
+       } else {
+         powerDistribution(&control);
+diff --git a/components/core/crazyflie/modules/src/system.c b/components/core/crazyflie/modules/src/system.c
+index c52d3ff..01cd88e 100644
+--- a/components/core/crazyflie/modules/src/system.c
++++ b/components/core/crazyflie/modules/src/system.c
+@@ -41,6 +41,7 @@
+ #include "pm_esplane.h"
+ #include "config.h"
+ #include "system.h"
++#include "ledshow.h"
+ #include "platform.h"
+ //#include "storage.h"
+ #include "configblock.h"
+@@ -135,6 +136,7 @@ void systemInit(void)
+   adcInit();
+   ledseqInit();
+   pmInit();
++  ledshowInit();
+   buzzerInit();
+ //  peerLocalizationInit();
+ 
+diff --git a/components/drivers/general/ws2812/CMakeLists.txt b/components/drivers/general/ws2812/CMakeLists.txt
+new file mode 100644
+index 0000000..4b00c1f
+--- /dev/null
++++ b/components/drivers/general/ws2812/CMakeLists.txt
+@@ -0,0 +1,3 @@
++idf_component_register(SRCS "ws2812.c"
++                       INCLUDE_DIRS "include"
++                       REQUIRES esp_driver_rmt esp_rom log)
+diff --git a/components/drivers/general/ws2812/include/ws2812.h b/components/drivers/general/ws2812/include/ws2812.h
+new file mode 100644
+index 0000000..4594cc7
+--- /dev/null
++++ b/components/drivers/general/ws2812/include/ws2812.h
+@@ -0,0 +1,15 @@
++/*
++ * EduDrone Cage: minimal WS2812 (GRB, 800 kHz) driver on the RMT TX peripheral.
++ */
++#pragma once
++#include <stdbool.h>
++#include <stdint.h>
++#include "esp_err.h"
++
++esp_err_t ws2812Init(int gpio, uint16_t count);
++void ws2812Set(uint16_t index, uint8_t r, uint8_t g, uint8_t b);
++void ws2812Fill(uint8_t r, uint8_t g, uint8_t b);
++/* Send the buffer; blocks until the frame and the >50 us reset gap are done. */
++esp_err_t ws2812Show(void);
++uint16_t ws2812Count(void);
++bool ws2812IsReady(void);
+diff --git a/components/drivers/general/ws2812/ws2812.c b/components/drivers/general/ws2812/ws2812.c
+new file mode 100644
+index 0000000..feeb0c3
+--- /dev/null
++++ b/components/drivers/general/ws2812/ws2812.c
+@@ -0,0 +1,102 @@
++/*
++ * EduDrone Cage: minimal WS2812 driver.
++ * RMT resolution 10 MHz (0.1 us). WS2812B timing: T0H 0.3 us / T0L 0.9 us,
++ * T1H 0.9 us / T1L 0.3 us, reset > 50 us (we wait 80 us after each frame).
++ */
++#include <stdlib.h>
++#include <string.h>
++#include "ws2812.h"
++#include "driver/rmt_tx.h"
++#include "esp_rom_sys.h"
++#include "esp_log.h"
++
++static const char *TAG = "ws2812";
++
++#define WS2812_RES_HZ   10000000
++#define WS2812_RESET_US 80
++
++static rmt_channel_handle_t chan;
++static rmt_encoder_handle_t encoder;
++static uint8_t *grb;
++static uint16_t ledCount;
++
++esp_err_t ws2812Init(int gpio, uint16_t count)
++{
++    if (chan || count == 0) {
++        return ESP_ERR_INVALID_STATE;
++    }
++    grb = calloc(count, 3);
++    if (!grb) {
++        return ESP_ERR_NO_MEM;
++    }
++    ledCount = count;
++
++    rmt_tx_channel_config_t txCfg = {
++        .gpio_num = gpio,
++        .clk_src = RMT_CLK_SRC_DEFAULT,
++        .resolution_hz = WS2812_RES_HZ,
++        .mem_block_symbols = 64,
++        .trans_queue_depth = 2,
++    };
++    esp_err_t err = rmt_new_tx_channel(&txCfg, &chan);
++    if (err != ESP_OK) {
++        ESP_LOGE(TAG, "rmt channel: %s", esp_err_to_name(err));
++        goto fail;
++    }
++    rmt_bytes_encoder_config_t encCfg = {
++        .bit0 = { .level0 = 1, .duration0 = 3, .level1 = 0, .duration1 = 9 },
++        .bit1 = { .level0 = 1, .duration0 = 9, .level1 = 0, .duration1 = 3 },
++        .flags.msb_first = 1,
++    };
++    err = rmt_new_bytes_encoder(&encCfg, &encoder);
++    if (err != ESP_OK) {
++        ESP_LOGE(TAG, "encoder: %s", esp_err_to_name(err));
++        goto fail;
++    }
++    err = rmt_enable(chan);
++    if (err != ESP_OK) {
++        goto fail;
++    }
++    ws2812Fill(0, 0, 0);
++    return ws2812Show();
++
++fail:
++    if (encoder) { rmt_del_encoder(encoder); encoder = NULL; }
++    if (chan) { rmt_del_channel(chan); chan = NULL; }
++    free(grb); grb = NULL; ledCount = 0;
++    return err;
++}
++
++void ws2812Set(uint16_t index, uint8_t r, uint8_t g, uint8_t b)
++{
++    if (!grb || index >= ledCount) {
++        return;
++    }
++    grb[index * 3 + 0] = g;
++    grb[index * 3 + 1] = r;
++    grb[index * 3 + 2] = b;
++}
++
++void ws2812Fill(uint8_t r, uint8_t g, uint8_t b)
++{
++    for (uint16_t i = 0; i < ledCount; i++) {
++        ws2812Set(i, r, g, b);
++    }
++}
++
++esp_err_t ws2812Show(void)
++{
++    if (!chan) {
++        return ESP_ERR_INVALID_STATE;
++    }
++    rmt_transmit_config_t tx = { .loop_count = 0 };
++    esp_err_t err = rmt_transmit(chan, encoder, grb, ledCount * 3, &tx);
++    if (err == ESP_OK) {
++        err = rmt_tx_wait_all_done(chan, 100);
++    }
++    esp_rom_delay_us(WS2812_RESET_US);
++    return err;
++}
++
++uint16_t ws2812Count(void) { return ledCount; }
++bool ws2812IsReady(void) { return chan != NULL; }
+diff --git a/main/Kconfig.projbuild b/main/Kconfig.projbuild
+index a7f4673..eba546d 100644
+--- a/main/Kconfig.projbuild
++++ b/main/Kconfig.projbuild
+@@ -119,6 +119,77 @@ menu "ESPDrone Config"
+                 Wi-Fi Max Station Connection, 1-6
+     endmenu
+ 
++    menu "EduDrone Cage board"
++
++        choice IMU_MOUNT
++            prompt "IMU mounting (MPU6050 axes vs drone body)"
++            default IMU_MOUNT_STOCK
++            help
++                Body frame is the Crazyflie convention: X forward, Y left, Z up.
++                STOCK keeps the original ESP-Drone mapping (chip rotated +90 deg).
++                The other options assume the chip faces UP and its X axis is
++                rotated by the given angle (counter-clockwise seen from above)
++                from the drone's forward direction.
++                EduDrone Cage rev B: GY-521 on the underside, chip side up. Pick
++                YAW0 if the GY-521 X arrow points to the nose, YAW270 if it points
++                to the right side (towards the INT pin). Verify with the tilt test
++                in firmware/README.md before the first flight.
++
++            config IMU_MOUNT_STOCK
++                bool "stock ESP-Drone (S2 drone v1.2 board)"
++            config IMU_MOUNT_YAW0
++                bool "chip up, X -> nose"
++            config IMU_MOUNT_YAW90
++                bool "chip up, X -> left"
++            config IMU_MOUNT_YAW180
++                bool "chip up, X -> tail"
++            config IMU_MOUNT_YAW270
++                bool "chip up, X -> right"
++        endchoice
++
++        config BATTERY_GUARD
++            bool "Battery guard: auto-land on low battery, cut motors on critical"
++            default y
++            help
++                Upstream ESP-Drone only warns on low battery (pmSystemShutdown is
++                empty). This lands the drone and then latches the motors off.
++
++        config BATTERY_GUARD_LOW_MV
++            int "Low battery (start landing) mV, sustained 3 s"
++            depends on BATTERY_GUARD
++            range 3000 3700
++            default 3300
++
++        config BATTERY_GUARD_CRITICAL_MV
++            int "Critical battery (cut motors) mV, sustained 1 s"
++            depends on BATTERY_GUARD
++            range 2900 3500
++            default 3100
++
++        config BATTERY_GUARD_REARM_MV
++            int "Re-arm allowed again above mV (resting voltage)"
++            depends on BATTERY_GUARD
++            range 3400 4200
++            default 3650
++
++        config WS2812_ENABLE
++            bool "WS2812 LED strip (LED show)"
++            default y
++
++        config WS2812_PIN
++            int "WS2812 data GPIO"
++            depends on WS2812_ENABLE
++            range 0 48
++            default 13
++
++        config WS2812_COUNT
++            int "Number of WS2812 LEDs"
++            depends on WS2812_ENABLE
++            range 1 64
++            default 8
++
++    endmenu
++
+     menu "calibration angle"
+         config PITCH_CALIB
+             int "PITCH_CALIB deg*100"
+@@ -365,6 +436,13 @@ menu "ESPDrone Config"
+     
+             config MOTOR_BRUSHED_720
+                 bool "brushed 720 motor"
++
++            config MOTOR_BRUSHED_8520
++                bool "brushed 8520 motor + 65mm prop (EduDrone Cage)"
++                help
++                    Coreless 8.5x20mm motors with 65mm props on 1S, ~73g AUW.
++                    thrustBase is an estimate (hover ~50-55% throttle) and must
++                    be tuned on a thrust stand / in hover.
+         endchoice
+ 
+         config MOTORS_STARTUP_TEST
+-- 
+2.43.0
+

@@ -1,0 +1,2289 @@
+(export 
+  (version "D")
+  (design
+    (source "edudrone_cage_circuit.py")
+    (date "12/18/2026 02:03 PM")
+    (tool "SKiDL (3.0.0)")
+    (sheet
+      (number 1)
+      (name "/")
+      (tstamps "/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "edudrone_cage_circuit.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value "")))))
+  (components
+    (comp
+      (ref "C1")
+      (value "100n")
+      (description "")
+      (footprint "Capacitor_SMD:C_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "C1")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:31"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "b514d237-c153-5f6d-afe2-53badf97a864"))
+    (comp
+      (ref "C10")
+      (value "10u 16V")
+      (description "")
+      (footprint "Capacitor_SMD:C_0805_2012Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "C9")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:31"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "9ccc330f-2a4c-575c-9353-ad8096a286cf"))
+    (comp
+      (ref "C100")
+      (value "220u 6.3V polymer")
+      (description "")
+      (footprint "Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "C100")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C_Polarized"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "2663bfbf-3255-5c2d-a590-b7c8fec85be9"))
+    (comp
+      (ref "C11")
+      (value "100n")
+      (description "")
+      (footprint "Capacitor_SMD:C_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "C10")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:31"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "9ac3af44-dacb-5cab-9570-74696fc5614f"))
+    (comp
+      (ref "C12")
+      (value "100n")
+      (description "")
+      (footprint "Capacitor_SMD:C_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "C11")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:31"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "d4017ae0-ca40-581e-bf8a-e168323602ea"))
+    (comp
+      (ref "C2")
+      (value "10u 16V")
+      (description "")
+      (footprint "Capacitor_SMD:C_0805_2012Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "C2")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:31"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "507fddd0-e494-5270-a7e4-2511aa140519"))
+    (comp
+      (ref "C3")
+      (value "1u")
+      (description "")
+      (footprint "Capacitor_SMD:C_0603_1608Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "C3")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:31"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "299afff0-b6cf-50c0-a677-db76bcc001ee"))
+    (comp
+      (ref "C4")
+      (value "4.7u 10V")
+      (description "")
+      (footprint "Capacitor_SMD:C_0603_1608Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "C4")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:31"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "6f9a1813-19d4-5d20-adea-8868e7232e30"))
+    (comp
+      (ref "C6")
+      (value "10u 16V")
+      (description "")
+      (footprint "Capacitor_SMD:C_0805_2012Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "C5")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:31"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "1d55401a-d19b-530c-b57c-5c75b8c48e01"))
+    (comp
+      (ref "C7")
+      (value "10u 16V")
+      (description "")
+      (footprint "Capacitor_SMD:C_0805_2012Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "C6")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:31"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "a6fd326a-61cc-55ba-9b64-3e8df39c0c42"))
+    (comp
+      (ref "C8")
+      (value "10u 16V")
+      (description "")
+      (footprint "Capacitor_SMD:C_0805_2012Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "C7")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:31"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "16338a68-8eed-55bf-a491-963475c6f7f3"))
+    (comp
+      (ref "C9")
+      (value "22u 10V")
+      (description "")
+      (footprint "Capacitor_SMD:C_0805_2012Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "C8")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:31"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "5745235a-c3ad-560a-9498-c294be8e78c3"))
+    (comp
+      (ref "D1")
+      (value "PMEG4030ER")
+      (description "")
+      (footprint "Diode_SMD:Nexperia_CFP3_SOD-123W")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Diode_SMD:Nexperia_CFP3_SOD-123W")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "D1")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:117"))
+      (libsource
+        (lib "Device")
+        (part "D_Schottky"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "730dc923-5f42-5190-a58b-2dbed3a5d5b0"))
+    (comp
+      (ref "D2")
+      (value "PMEG4030ER")
+      (description "")
+      (footprint "Diode_SMD:Nexperia_CFP3_SOD-123W")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Diode_SMD:Nexperia_CFP3_SOD-123W")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "D2")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:117"))
+      (libsource
+        (lib "Device")
+        (part "D_Schottky"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "06934a86-3c08-5320-b71c-96bf0d33127c"))
+    (comp
+      (ref "D3")
+      (value "PMEG4030ER")
+      (description "")
+      (footprint "Diode_SMD:Nexperia_CFP3_SOD-123W")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Diode_SMD:Nexperia_CFP3_SOD-123W")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "D3")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:117"))
+      (libsource
+        (lib "Device")
+        (part "D_Schottky"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "a31abf81-24ee-5c50-91fe-d4cecac4e7dd"))
+    (comp
+      (ref "D4")
+      (value "PMEG4030ER")
+      (description "")
+      (footprint "Diode_SMD:Nexperia_CFP3_SOD-123W")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Diode_SMD:Nexperia_CFP3_SOD-123W")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "D4")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:117"))
+      (libsource
+        (lib "Device")
+        (part "D_Schottky"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "c682bab4-dac7-5b3c-8973-4e75b77a32cd"))
+    (comp
+      (ref "D5")
+      (value "B5819W")
+      (description "")
+      (footprint "Diode_SMD:D_SOD-123")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Diode_SMD:D_SOD-123")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "D5")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:86"))
+      (libsource
+        (lib "Device")
+        (part "D_Schottky"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "68f6c72b-a475-524d-bd7b-c1b998873b90"))
+    (comp
+      (ref "J1")
+      (value "BATT 1S (BT2.0)")
+      (description "")
+      (footprint "Arden:Pad_Battery_1x02_P4.0mm")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Arden:Pad_Battery_1x02_P4.0mm")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "J1")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:75"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x02"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "d7608689-a7d2-514c-aa16-0f8bde5cf213")
+      (property
+        (name "dnp")))
+    (comp
+      (ref "J2")
+      (value "TYPE-C-31-M-12")
+      (description "")
+      (footprint "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12")
+        (field
+          (name "Datasheet") "https://www.usb.org/sites/default/files/documents/usb_type-c.zip")
+        (field
+          (name "SKiDL Tag") "J2")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:64"))
+      (libsource
+        (lib "Connector")
+        (part "USB_C_Receptacle_USB2.0_16P"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "5e0b731b-c654-5cf6-8847-00f2f042255c"))
+    (comp
+      (ref "J3")
+      (value "FLOW (PMW3901+VL53L1X)")
+      (description "")
+      (footprint "Connector_JST:JST_SH_BM08B-SRSS-TB_1x08-1MP_P1.00mm_Vertical")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Connector_JST:JST_SH_BM08B-SRSS-TB_1x08-1MP_P1.00mm_Vertical")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "J3")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:134"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x08"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "feeefe1a-2e42-5bb8-adfa-cd7486f50a6d"))
+    (comp
+      (ref "J4")
+      (value "WS2812")
+      (description "")
+      (footprint "Connector_JST:JST_SH_BM03B-SRSS-TB_1x03-1MP_P1.00mm_Vertical")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Connector_JST:JST_SH_BM03B-SRSS-TB_1x03-1MP_P1.00mm_Vertical")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "J4")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:143"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x03"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "c449faf0-e5d1-5f09-ba34-b969c94251c8"))
+    (comp
+      (ref "J5")
+      (value "M1")
+      (description "")
+      (footprint "Arden:Pad_Motor_1x02_P2.2mm")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Arden:Pad_Motor_1x02_P2.2mm")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "JM1")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:119"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x02"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "38f1cea3-59a0-5039-a2be-dabcfe6b7708")
+      (property
+        (name "dnp")))
+    (comp
+      (ref "J6")
+      (value "M2")
+      (description "")
+      (footprint "Arden:Pad_Motor_1x02_P2.2mm")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Arden:Pad_Motor_1x02_P2.2mm")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "JM2")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:119"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x02"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "5fe6d61d-b788-52a5-beac-c8c4373b7e36")
+      (property
+        (name "dnp")))
+    (comp
+      (ref "J7")
+      (value "M3")
+      (description "")
+      (footprint "Arden:Pad_Motor_1x02_P2.2mm")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Arden:Pad_Motor_1x02_P2.2mm")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "JM3")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:119"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x02"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "510acd6d-27f1-5fc2-87c6-6d5fedb72242")
+      (property
+        (name "dnp")))
+    (comp
+      (ref "J8")
+      (value "M4")
+      (description "")
+      (footprint "Arden:Pad_Motor_1x02_P2.2mm")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Arden:Pad_Motor_1x02_P2.2mm")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "JM4")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:119"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x02"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "742256c4-75ed-59e8-b15e-188fba3c1ab2")
+      (property
+        (name "dnp")))
+    (comp
+      (ref "J9")
+      (value "GY-521 (MPU-6050)")
+      (description "")
+      (footprint "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "J9")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:102"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x08"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "b84cd4ea-7126-5975-b238-83f68de8e49f")
+      (property
+        (name "dnp")))
+    (comp
+      (ref "LED1")
+      (value "BLUE")
+      (description "")
+      (footprint "LED_SMD:LED_0603_1608Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "LED_SMD:LED_0603_1608Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "LED1")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:128"))
+      (libsource
+        (lib "Device")
+        (part "LED"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "302d481d-51b9-5faa-b153-941e60e3149b"))
+    (comp
+      (ref "LED2")
+      (value "RED")
+      (description "")
+      (footprint "LED_SMD:LED_0603_1608Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "LED_SMD:LED_0603_1608Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "LED2")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:128"))
+      (libsource
+        (lib "Device")
+        (part "LED"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "6fd40d06-d9e6-5922-be12-9cd5e2374675"))
+    (comp
+      (ref "LED3")
+      (value "GREEN")
+      (description "")
+      (footprint "LED_SMD:LED_0603_1608Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "LED_SMD:LED_0603_1608Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "LED3")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:128"))
+      (libsource
+        (lib "Device")
+        (part "LED"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "413990a5-3157-5427-9144-11fa3f7ff6a2"))
+    (comp
+      (ref "Q1")
+      (value "AO3400A")
+      (description "")
+      (footprint "Package_TO_SOT_SMD:SOT-23")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+        (field
+          (name "Datasheet") "http://www.aosmd.com/pdfs/datasheet/AO3400A.pdf")
+        (field
+          (name "SKiDL Tag") "Q1")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:115"))
+      (libsource
+        (lib "Transistor_FET")
+        (part "AO3400A"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "9699dfdd-a6d3-59e3-8793-7f24db869fba"))
+    (comp
+      (ref "Q2")
+      (value "AO3400A")
+      (description "")
+      (footprint "Package_TO_SOT_SMD:SOT-23")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+        (field
+          (name "Datasheet") "http://www.aosmd.com/pdfs/datasheet/AO3400A.pdf")
+        (field
+          (name "SKiDL Tag") "Q2")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:115"))
+      (libsource
+        (lib "Transistor_FET")
+        (part "AO3400A"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "7852643a-7934-5503-82c8-62f05e9bd38e"))
+    (comp
+      (ref "Q3")
+      (value "AO3400A")
+      (description "")
+      (footprint "Package_TO_SOT_SMD:SOT-23")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+        (field
+          (name "Datasheet") "http://www.aosmd.com/pdfs/datasheet/AO3400A.pdf")
+        (field
+          (name "SKiDL Tag") "Q3")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:115"))
+      (libsource
+        (lib "Transistor_FET")
+        (part "AO3400A"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "fc2a17e0-9b04-5028-8d2e-9de8184e1c9f"))
+    (comp
+      (ref "Q4")
+      (value "AO3400A")
+      (description "")
+      (footprint "Package_TO_SOT_SMD:SOT-23")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+        (field
+          (name "Datasheet") "http://www.aosmd.com/pdfs/datasheet/AO3400A.pdf")
+        (field
+          (name "SKiDL Tag") "Q4")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:115"))
+      (libsource
+        (lib "Transistor_FET")
+        (part "AO3400A"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "cc4e8343-4c03-5917-9689-4aee76b32c2b"))
+    (comp
+      (ref "Q5")
+      (value "AO3401A")
+      (description "")
+      (footprint "Package_TO_SOT_SMD:SOT-23")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+        (field
+          (name "Datasheet") "http://www.aosmd.com/pdfs/datasheet/AO3401A.pdf")
+        (field
+          (name "SKiDL Tag") "Q5")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:83"))
+      (libsource
+        (lib "Transistor_FET")
+        (part "AO3401A"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "8b3eeb49-422c-5be2-865d-3dfba2211852"))
+    (comp
+      (ref "R1")
+      (value "10k")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R1")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "91628e47-8f83-5ba1-abed-4cb134d83eea"))
+    (comp
+      (ref "R10")
+      (value "100")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R10")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "99b6d9e4-efbb-57f3-bc7c-dc7822d36beb"))
+    (comp
+      (ref "R11")
+      (value "10k")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R11")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "146f51db-bb3a-5131-afc8-7744106d2cfe"))
+    (comp
+      (ref "R12")
+      (value "100")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R12")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "9f75750b-4097-5a2a-b9eb-5e3f319978ce"))
+    (comp
+      (ref "R13")
+      (value "10k")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R13")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "2e9cb324-63c9-5ad4-ba1a-b618f4020bea"))
+    (comp
+      (ref "R14")
+      (value "100")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R14")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "fc87fb8d-6ec9-5f6a-ba62-fc9d37c462e7"))
+    (comp
+      (ref "R15")
+      (value "10k")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R15")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "17eaf0a6-9932-5348-b523-0122128974c2"))
+    (comp
+      (ref "R16")
+      (value "1k")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R16")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "0ffe9dd6-18d7-5bd8-8f5c-a4cd816c10e4"))
+    (comp
+      (ref "R17")
+      (value "1k")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R17")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "47689824-ff01-5dd6-9338-a42dda36a2ce"))
+    (comp
+      (ref "R18")
+      (value "1k")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R18")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "e4735f31-c71b-5536-824e-0b76945c5495"))
+    (comp
+      (ref "R19")
+      (value "4.7k")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R19")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "0ead03f1-50b6-599b-864c-cf54dd0f7185"))
+    (comp
+      (ref "R2")
+      (value "10k")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R2")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "91c587b0-c855-58aa-84a9-2ba4ce88549e"))
+    (comp
+      (ref "R20")
+      (value "4.7k")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R20")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "6d059f79-f7fb-532a-98db-972feb6a8e76"))
+    (comp
+      (ref "R21")
+      (value "33")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R21")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "c1d03f1d-6f40-597c-ab3d-c264934f0117"))
+    (comp
+      (ref "R3")
+      (value "5.1k")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R3")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "9000ab58-0faa-55db-ba96-c3a9c048b920"))
+    (comp
+      (ref "R4")
+      (value "5.1k")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R4")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "a3a00a8b-c8d1-582e-9de2-300987de8d24"))
+    (comp
+      (ref "R5")
+      (value "100k")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R5")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "29f79588-e279-5ce8-b215-982a9074cc1e"))
+    (comp
+      (ref "R6")
+      (value "100k")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R6")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "380e2b43-9216-5117-9f41-94795d9c3e8a"))
+    (comp
+      (ref "R7")
+      (value "100k")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R7")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "45fbc468-780f-56f4-b6ba-53310b6a0e74"))
+    (comp
+      (ref "R8")
+      (value "100")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R8")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "d4602b99-fd19-5b52-9a62-e3fbb9d2ed0c"))
+    (comp
+      (ref "R9")
+      (value "10k")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "R9")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:27"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "abe8364b-5ed9-593a-a990-c9655e96dd67"))
+    (comp
+      (ref "SW1")
+      (value "BOOT")
+      (description "")
+      (footprint "Button_Switch_SMD:SW_SPST_B3U-1000P")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Button_Switch_SMD:SW_SPST_B3U-1000P")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "SW1")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:57"))
+      (libsource
+        (lib "Switch")
+        (part "SW_Push"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "ccd6b1b1-065e-52d8-bb15-76892f2b4e17"))
+    (comp
+      (ref "SW2")
+      (value "RST")
+      (description "")
+      (footprint "Button_Switch_SMD:SW_SPST_B3U-1000P")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Button_Switch_SMD:SW_SPST_B3U-1000P")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "SW2")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:55"))
+      (libsource
+        (lib "Switch")
+        (part "SW_Push"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "7c5f82e1-e6ee-534e-8457-a60c4c3a8cf6"))
+    (comp
+      (ref "TP1")
+      (value "EXT_IO1")
+      (description "")
+      (footprint "TestPoint:TestPoint_Pad_1.0x1.0mm")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "TestPoint:TestPoint_Pad_1.0x1.0mm")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "TP1")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:151"))
+      (libsource
+        (lib "Connector")
+        (part "TestPoint"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "ec7b7017-d3a1-52a1-ab31-ef99bc577234")
+      (property
+        (name "dnp")))
+    (comp
+      (ref "TP2")
+      (value "U0TXD")
+      (description "")
+      (footprint "TestPoint:TestPoint_Pad_1.0x1.0mm")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "TestPoint:TestPoint_Pad_1.0x1.0mm")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "TP2")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:151"))
+      (libsource
+        (lib "Connector")
+        (part "TestPoint"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "21c4b62b-8c2d-56ee-9b42-d10ab095f277")
+      (property
+        (name "dnp")))
+    (comp
+      (ref "TP3")
+      (value "U0RXD")
+      (description "")
+      (footprint "TestPoint:TestPoint_Pad_1.0x1.0mm")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "TestPoint:TestPoint_Pad_1.0x1.0mm")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "TP3")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:151"))
+      (libsource
+        (lib "Connector")
+        (part "TestPoint"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "a276100e-c6a6-5278-88b4-43d6f23fc86c")
+      (property
+        (name "dnp")))
+    (comp
+      (ref "TP4")
+      (value "BUZ+")
+      (description "")
+      (footprint "TestPoint:TestPoint_Pad_1.0x1.0mm")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "TestPoint:TestPoint_Pad_1.0x1.0mm")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "TP4")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:151"))
+      (libsource
+        (lib "Connector")
+        (part "TestPoint"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "2b772136-9490-52ee-a6b6-3823f884de0d")
+      (property
+        (name "dnp")))
+    (comp
+      (ref "TP5")
+      (value "BUZ-")
+      (description "")
+      (footprint "TestPoint:TestPoint_Pad_1.0x1.0mm")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "TestPoint:TestPoint_Pad_1.0x1.0mm")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "TP5")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:151"))
+      (libsource
+        (lib "Connector")
+        (part "TestPoint"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "3ef9c998-1bfd-52d6-903a-2314b2d59b7d")
+      (property
+        (name "dnp")))
+    (comp
+      (ref "U1")
+      (value "ESP32-S3-MINI-1-N8")
+      (description "")
+      (footprint "Espressif:ESP32-S3-MINI-1")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Espressif:ESP32-S3-MINI-1")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "U1")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:45"))
+      (libsource
+        (lib "NO_LIB")
+        (part "ESP32-S3-MINI-1"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "f8fce87b-acde-5341-b554-4e93a034d648"))
+    (comp
+      (ref "U2")
+      (value "ME6211C33M5G-N")
+      (description "")
+      (footprint "Package_TO_SOT_SMD:SOT-23-5")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
+        (field
+          (name "Datasheet") "https://www.diodes.com/assets/Datasheets/AP2112.pdf")
+        (field
+          (name "SKiDL Tag") "U2")
+        (field
+          (name "SKiDL Line") "edudrone_cage_circuit.py:89"))
+      (libsource
+        (lib "Regulator_Linear")
+        (part "AP2112K-3.3"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (tstamps "7a03e947-39e7-5554-99eb-b5f6bb184fae")))
+  (nets
+    (net
+      (code 1)
+      (name "+3V3")
+      (node
+        (ref "C1")
+        (pin "1"))
+      (node
+        (ref "C10")
+        (pin "1"))
+      (node
+        (ref "C11")
+        (pin "1"))
+      (node
+        (ref "C2")
+        (pin "1"))
+      (node
+        (ref "J3")
+        (pin "2"))
+      (node
+        (ref "R1")
+        (pin "1"))
+      (node
+        (ref "R19")
+        (pin "1"))
+      (node
+        (ref "R2")
+        (pin "1"))
+      (node
+        (ref "R20")
+        (pin "1"))
+      (node
+        (ref "U1")
+        (pin "3"))
+      (node
+        (ref "U2")
+        (pin "5")))
+    (net
+      (code 2)
+      (name "BOOT")
+      (node
+        (ref "R2")
+        (pin "2"))
+      (node
+        (ref "SW1")
+        (pin "1"))
+      (node
+        (ref "U1")
+        (pin "4")))
+    (net
+      (code 3)
+      (name "BUZ_N")
+      (node
+        (ref "TP5")
+        (pin "1"))
+      (node
+        (ref "U1")
+        (pin "34")))
+    (net
+      (code 4)
+      (name "BUZ_P")
+      (node
+        (ref "TP4")
+        (pin "1"))
+      (node
+        (ref "U1")
+        (pin "35")))
+    (net
+      (code 5)
+      (name "CC1")
+      (node
+        (ref "J2")
+        (pin "A5"))
+      (node
+        (ref "R3")
+        (pin "1")))
+    (net
+      (code 6)
+      (name "CC2")
+      (node
+        (ref "J2")
+        (pin "B5"))
+      (node
+        (ref "R4")
+        (pin "1")))
+    (net
+      (code 7)
+      (name "EN")
+      (node
+        (ref "C3")
+        (pin "1"))
+      (node
+        (ref "R1")
+        (pin "2"))
+      (node
+        (ref "SW2")
+        (pin "1"))
+      (node
+        (ref "U1")
+        (pin "45")))
+    (net
+      (code 8)
+      (name "EXT_IO1")
+      (node
+        (ref "TP1")
+        (pin "1"))
+      (node
+        (ref "U1")
+        (pin "5")))
+    (net
+      (code 9)
+      (name "GND")
+      (node
+        (ref "C1")
+        (pin "2"))
+      (node
+        (ref "C10")
+        (pin "2"))
+      (node
+        (ref "C100")
+        (pin "2"))
+      (node
+        (ref "C11")
+        (pin "2"))
+      (node
+        (ref "C12")
+        (pin "2"))
+      (node
+        (ref "C2")
+        (pin "2"))
+      (node
+        (ref "C3")
+        (pin "2"))
+      (node
+        (ref "C4")
+        (pin "2"))
+      (node
+        (ref "C6")
+        (pin "2"))
+      (node
+        (ref "C7")
+        (pin "2"))
+      (node
+        (ref "C8")
+        (pin "2"))
+      (node
+        (ref "C9")
+        (pin "2"))
+      (node
+        (ref "J1")
+        (pin "2"))
+      (node
+        (ref "J2")
+        (pin "A1"))
+      (node
+        (ref "J2")
+        (pin "A12"))
+      (node
+        (ref "J2")
+        (pin "B1"))
+      (node
+        (ref "J2")
+        (pin "B12"))
+      (node
+        (ref "J2")
+        (pin "S1"))
+      (node
+        (ref "J3")
+        (pin "1"))
+      (node
+        (ref "J4")
+        (pin "2"))
+      (node
+        (ref "J9")
+        (pin "2"))
+      (node
+        (ref "J9")
+        (pin "7"))
+      (node
+        (ref "LED1")
+        (pin "1"))
+      (node
+        (ref "LED2")
+        (pin "1"))
+      (node
+        (ref "LED3")
+        (pin "1"))
+      (node
+        (ref "Q1")
+        (pin "2"))
+      (node
+        (ref "Q2")
+        (pin "2"))
+      (node
+        (ref "Q3")
+        (pin "2"))
+      (node
+        (ref "Q4")
+        (pin "2"))
+      (node
+        (ref "R11")
+        (pin "2"))
+      (node
+        (ref "R13")
+        (pin "2"))
+      (node
+        (ref "R15")
+        (pin "2"))
+      (node
+        (ref "R3")
+        (pin "2"))
+      (node
+        (ref "R4")
+        (pin "2"))
+      (node
+        (ref "R5")
+        (pin "2"))
+      (node
+        (ref "R7")
+        (pin "2"))
+      (node
+        (ref "R9")
+        (pin "2"))
+      (node
+        (ref "SW1")
+        (pin "2"))
+      (node
+        (ref "SW2")
+        (pin "2"))
+      (node
+        (ref "U1")
+        (pin "1"))
+      (node
+        (ref "U1")
+        (pin "2"))
+      (node
+        (ref "U1")
+        (pin "42"))
+      (node
+        (ref "U1")
+        (pin "43"))
+      (node
+        (ref "U1")
+        (pin "46"))
+      (node
+        (ref "U1")
+        (pin "47"))
+      (node
+        (ref "U1")
+        (pin "48"))
+      (node
+        (ref "U1")
+        (pin "49"))
+      (node
+        (ref "U1")
+        (pin "50"))
+      (node
+        (ref "U1")
+        (pin "51"))
+      (node
+        (ref "U1")
+        (pin "52"))
+      (node
+        (ref "U1")
+        (pin "53"))
+      (node
+        (ref "U1")
+        (pin "54"))
+      (node
+        (ref "U1")
+        (pin "55"))
+      (node
+        (ref "U1")
+        (pin "56"))
+      (node
+        (ref "U1")
+        (pin "57"))
+      (node
+        (ref "U1")
+        (pin "58"))
+      (node
+        (ref "U1")
+        (pin "59"))
+      (node
+        (ref "U1")
+        (pin "60"))
+      (node
+        (ref "U1")
+        (pin "61"))
+      (node
+        (ref "U1")
+        (pin "62"))
+      (node
+        (ref "U1")
+        (pin "63"))
+      (node
+        (ref "U1")
+        (pin "64"))
+      (node
+        (ref "U1")
+        (pin "65"))
+      (node
+        (ref "U2")
+        (pin "2")))
+    (net
+      (code 10)
+      (name "I2C0_SCL")
+      (node
+        (ref "J9")
+        (pin "3"))
+      (node
+        (ref "U1")
+        (pin "14")))
+    (net
+      (code 11)
+      (name "I2C0_SDA")
+      (node
+        (ref "J9")
+        (pin "4"))
+      (node
+        (ref "U1")
+        (pin "15")))
+    (net
+      (code 12)
+      (name "I2C1_SCL")
+      (node
+        (ref "J3")
+        (pin "8"))
+      (node
+        (ref "R20")
+        (pin "2"))
+      (node
+        (ref "U1")
+        (pin "37")))
+    (net
+      (code 13)
+      (name "I2C1_SDA")
+      (node
+        (ref "J3")
+        (pin "7"))
+      (node
+        (ref "R19")
+        (pin "2"))
+      (node
+        (ref "U1")
+        (pin "36")))
+    (net
+      (code 14)
+      (name "LED_BLUE")
+      (node
+        (ref "R16")
+        (pin "1"))
+      (node
+        (ref "U1")
+        (pin "11")))
+    (net
+      (code 15)
+      (name "LED_BLUE_A")
+      (node
+        (ref "LED1")
+        (pin "2"))
+      (node
+        (ref "R16")
+        (pin "2")))
+    (net
+      (code 16)
+      (name "LED_GREEN")
+      (node
+        (ref "R18")
+        (pin "1"))
+      (node
+        (ref "U1")
+        (pin "13")))
+    (net
+      (code 17)
+      (name "LED_GREEN_A")
+      (node
+        (ref "LED3")
+        (pin "2"))
+      (node
+        (ref "R18")
+        (pin "2")))
+    (net
+      (code 18)
+      (name "LED_RED")
+      (node
+        (ref "R17")
+        (pin "1"))
+      (node
+        (ref "U1")
+        (pin "12")))
+    (net
+      (code 19)
+      (name "LED_RED_A")
+      (node
+        (ref "LED2")
+        (pin "2"))
+      (node
+        (ref "R17")
+        (pin "2")))
+    (net
+      (code 20)
+      (name "MOT1_G")
+      (node
+        (ref "Q1")
+        (pin "1"))
+      (node
+        (ref "R8")
+        (pin "2"))
+      (node
+        (ref "R9")
+        (pin "1")))
+    (net
+      (code 21)
+      (name "MOT1_N")
+      (node
+        (ref "D1")
+        (pin "2"))
+      (node
+        (ref "J5")
+        (pin "2"))
+      (node
+        (ref "Q1")
+        (pin "3")))
+    (net
+      (code 22)
+      (name "MOT1_PWM")
+      (node
+        (ref "R8")
+        (pin "1"))
+      (node
+        (ref "U1")
+        (pin "9")))
+    (net
+      (code 23)
+      (name "MOT2_G")
+      (node
+        (ref "Q2")
+        (pin "1"))
+      (node
+        (ref "R10")
+        (pin "2"))
+      (node
+        (ref "R11")
+        (pin "1")))
+    (net
+      (code 24)
+      (name "MOT2_N")
+      (node
+        (ref "D2")
+        (pin "2"))
+      (node
+        (ref "J6")
+        (pin "2"))
+      (node
+        (ref "Q2")
+        (pin "3")))
+    (net
+      (code 25)
+      (name "MOT2_PWM")
+      (node
+        (ref "R10")
+        (pin "1"))
+      (node
+        (ref "U1")
+        (pin "10")))
+    (net
+      (code 26)
+      (name "MOT3_G")
+      (node
+        (ref "Q3")
+        (pin "1"))
+      (node
+        (ref "R12")
+        (pin "2"))
+      (node
+        (ref "R13")
+        (pin "1")))
+    (net
+      (code 27)
+      (name "MOT3_N")
+      (node
+        (ref "D3")
+        (pin "2"))
+      (node
+        (ref "J7")
+        (pin "2"))
+      (node
+        (ref "Q3")
+        (pin "3")))
+    (net
+      (code 28)
+      (name "MOT3_PWM")
+      (node
+        (ref "R12")
+        (pin "1"))
+      (node
+        (ref "U1")
+        (pin "7")))
+    (net
+      (code 29)
+      (name "MOT4_G")
+      (node
+        (ref "Q4")
+        (pin "1"))
+      (node
+        (ref "R14")
+        (pin "2"))
+      (node
+        (ref "R15")
+        (pin "1")))
+    (net
+      (code 30)
+      (name "MOT4_N")
+      (node
+        (ref "D4")
+        (pin "2"))
+      (node
+        (ref "J8")
+        (pin "2"))
+      (node
+        (ref "Q4")
+        (pin "3")))
+    (net
+      (code 31)
+      (name "MOT4_PWM")
+      (node
+        (ref "R14")
+        (pin "1"))
+      (node
+        (ref "U1")
+        (pin "8")))
+    (net
+      (code 32)
+      (name "MPU_INT")
+      (node
+        (ref "J9")
+        (pin "8"))
+      (node
+        (ref "U1")
+        (pin "16")))
+    (net
+      (code 33)
+      (name "SPI_CLK")
+      (node
+        (ref "J3")
+        (pin "5"))
+      (node
+        (ref "U1")
+        (pin "32")))
+    (net
+      (code 34)
+      (name "SPI_CS0")
+      (node
+        (ref "J3")
+        (pin "6"))
+      (node
+        (ref "U1")
+        (pin "29")))
+    (net
+      (code 35)
+      (name "SPI_MISO")
+      (node
+        (ref "J3")
+        (pin "3"))
+      (node
+        (ref "U1")
+        (pin "33")))
+    (net
+      (code 36)
+      (name "SPI_MOSI")
+      (node
+        (ref "J3")
+        (pin "4"))
+      (node
+        (ref "U1")
+        (pin "31")))
+    (net
+      (code 37)
+      (name "U0RXD")
+      (node
+        (ref "TP3")
+        (pin "1"))
+      (node
+        (ref "U1")
+        (pin "40")))
+    (net
+      (code 38)
+      (name "U0TXD")
+      (node
+        (ref "TP2")
+        (pin "1"))
+      (node
+        (ref "U1")
+        (pin "39")))
+    (net
+      (code 39)
+      (name "USB_D+")
+      (node
+        (ref "J2")
+        (pin "A6"))
+      (node
+        (ref "J2")
+        (pin "B6"))
+      (node
+        (ref "U1")
+        (pin "24")))
+    (net
+      (code 40)
+      (name "USB_D-")
+      (node
+        (ref "J2")
+        (pin "A7"))
+      (node
+        (ref "J2")
+        (pin "B7"))
+      (node
+        (ref "U1")
+        (pin "23")))
+    (net
+      (code 41)
+      (name "VBAT")
+      (node
+        (ref "C100")
+        (pin "1"))
+      (node
+        (ref "C6")
+        (pin "1"))
+      (node
+        (ref "C7")
+        (pin "1"))
+      (node
+        (ref "D1")
+        (pin "1"))
+      (node
+        (ref "D2")
+        (pin "1"))
+      (node
+        (ref "D3")
+        (pin "1"))
+      (node
+        (ref "D4")
+        (pin "1"))
+      (node
+        (ref "J1")
+        (pin "1"))
+      (node
+        (ref "J4")
+        (pin "1"))
+      (node
+        (ref "J5")
+        (pin "1"))
+      (node
+        (ref "J6")
+        (pin "1"))
+      (node
+        (ref "J7")
+        (pin "1"))
+      (node
+        (ref "J8")
+        (pin "1"))
+      (node
+        (ref "Q5")
+        (pin "3"))
+      (node
+        (ref "R6")
+        (pin "1")))
+    (net
+      (code 42)
+      (name "VBAT_SENSE")
+      (node
+        (ref "C12")
+        (pin "1"))
+      (node
+        (ref "R6")
+        (pin "2"))
+      (node
+        (ref "R7")
+        (pin "1"))
+      (node
+        (ref "U1")
+        (pin "6")))
+    (net
+      (code 43)
+      (name "VBUS")
+      (node
+        (ref "C4")
+        (pin "1"))
+      (node
+        (ref "D5")
+        (pin "2"))
+      (node
+        (ref "J2")
+        (pin "A4"))
+      (node
+        (ref "J2")
+        (pin "A9"))
+      (node
+        (ref "J2")
+        (pin "B4"))
+      (node
+        (ref "J2")
+        (pin "B9"))
+      (node
+        (ref "Q5")
+        (pin "1"))
+      (node
+        (ref "R5")
+        (pin "1")))
+    (net
+      (code 44)
+      (name "VSYS")
+      (node
+        (ref "C8")
+        (pin "1"))
+      (node
+        (ref "C9")
+        (pin "1"))
+      (node
+        (ref "D5")
+        (pin "1"))
+      (node
+        (ref "J9")
+        (pin "1"))
+      (node
+        (ref "Q5")
+        (pin "2"))
+      (node
+        (ref "U2")
+        (pin "1"))
+      (node
+        (ref "U2")
+        (pin "3")))
+    (net
+      (code 45)
+      (name "WS2812_DIN")
+      (node
+        (ref "J4")
+        (pin "3"))
+      (node
+        (ref "R21")
+        (pin "2")))
+    (net
+      (code 46)
+      (name "WS2812_DIN_R")
+      (node
+        (ref "R21")
+        (pin "1"))
+      (node
+        (ref "U1")
+        (pin "17")))))

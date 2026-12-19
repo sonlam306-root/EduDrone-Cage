@@ -54,7 +54,7 @@ motor_fit     = -0.1;    // ép chặt (âm = chặt hơn)
 
 plate_sz      = 40;
 plate_t       = 1.6;
-pcb_w         = 34;  pcb_l = 40;  pcb_t = 1.0;
+pcb_w         = 36;  pcb_l = 44;  pcb_t = 1.0;   // PCB rev A
 pcb_hole_dx   = 28;  pcb_hole_dy = 34;   // lỗ M2 ở 4 góc PCB (cách mép 3mm)
 standoff_h    = 4;
 standoff_od   = 4.6;
@@ -66,6 +66,10 @@ cradle_bar_w  = 4;
 cradle_bar_t  = 1.2;
 
 cradle_screw_x= 14;
+imu_w = 21; imu_l = 16; imu_t = 1.6;          // module GY-521 (rev B), gắn mặt dưới PCB, mặt chip quay LÊN (vào PCB)
+imu_header = 2.5;                              // nhựa header 2.54 giữa PCB và mặt linh kiện module (linh kiện cao ~1.1mm lọt trong khe)
+imu_y0 = -5.4;                                 // mép sau module (CAD: +y = phía trước) -> chip MPU ~ y +2.7
+arm_r0 = 16.5;                                 // tay bắt đầu từ khung chữ nhật, chừa trống tâm cho module IMU
 flow_sz       = 20;     // board cảm biến quang học + ToF 20x20
 flow_hole     = 15;     // 2 lỗ M2 cách nhau 15mm
 
@@ -185,14 +189,15 @@ module frame() {
     difference() {
         union() {
             // khung giữa rỗng nối 4 cột PCB (thay tấm đặc)
-            translate([0,0,-arm_h/2]) linear_extrude(plate_t) difference() {
+            // khung chữ nhật cao bằng tay (arm_h) -> cứng, tay nối vào khung; tâm trống cho module GY-521
+            translate([0,0,-arm_h/2]) linear_extrude(arm_h) difference() {
                 square([pcb_hole_dx + 3, pcb_hole_dy + 3], center=true);
                 square([pcb_hole_dx - 3, pcb_hole_dy - 3], center=true);
             }
             // tay + nan ra vòng
             for (k=[0:3]) {
                 a = 45 + k*90;
-                arm_bar(a, 0, r_m, arm_w, arm_h);
+                arm_bar(a, arm_r0, r_m, arm_w, arm_h);
                 translate([0,0,-arm_h/2 + spoke_h/2])
                     arm_bar(a, r_m, rin - ring_w/2, spoke_w, spoke_h);
                 rotate([0,0,a]) translate([r_m, 0, tube_z0]) motor_tube_solid();
@@ -202,8 +207,8 @@ module frame() {
                 translate([sx*pcb_hole_dx/2, sy*pcb_hole_dy/2, -arm_h/2 + plate_t])
                     cylinder(d=standoff_od, h=standoff_h);
             equator_ring();
-            // boss Ø6 quanh lỗ vít khay pin
-            for (s=[-1,1]) translate([s*cradle_screw_x, 0, -arm_h/2]) cylinder(d=6, h=plate_t);
+            // boss Ø5 quanh lỗ vít khay pin
+            for (s=[-1,1]) translate([s*cradle_screw_x, 0, -arm_h/2]) cylinder(d=5, h=plate_t);   // Ø5: chừa 1mm cho module GY-521 rộng tới 21.5mm
         }
         // lỗ motor
         for (k=[0:3]) rotate([0,0,45 + k*90]) translate([r_m, 0, tube_z0]) motor_tube_hole();
@@ -225,6 +230,8 @@ module dummies() {
     color("darkgreen") translate([-pcb_w/2, -pcb_l/2, -arm_h/2 + plate_t + standoff_h]) cube([pcb_w, pcb_l, pcb_t]);
     color("lightgray") translate([-15.4/2, pcb_l/2 - 20.5 - 2, -arm_h/2 + plate_t + standoff_h + pcb_t])
         cube([15.4, 20.5, 2.4]);                                  // ESP32-S3-MINI-1
+    color("teal") translate([-imu_w/2, imu_y0, -arm_h/2 + plate_t + standoff_h - imu_header - imu_t])
+        cube([imu_w, imu_l, imu_t]);                              // GY-521 (rev B) dưới PCB
     color("royalblue") translate([-batt_w/2, -batt_l/2, -arm_h/2 - batt_h - 0.2]) cube([batt_w, batt_l, batt_h]);
     color("purple") translate([-flow_sz/2, -flow_sz/2, -arm_h/2 - batt_h - 0.4 - cradle_bar_t - 2 - 1.2])
         cube([flow_sz, flow_sz, 1.2]);

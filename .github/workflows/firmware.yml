@@ -1,0 +1,33 @@
+name: Firmware (ESP-Drone for EduDrone Cage)
+
+on:
+  push:
+    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+  pull_request:
+    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: espressif/idf:release-v5.5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: bash
+        run: |
+          git config --global --add safe.directory '*'
+          . ${IDF_PATH}/export.sh
+          ./firmware/build.sh
+      - name: Collect binaries
+        shell: bash
+        run: |
+          . ${IDF_PATH}/export.sh
+          B=firmware/esp-drone/build
+          mkdir -p out
+          cp $B/ESPDrone.bin $B/bootloader/bootloader.bin $B/partition_table/partition-table.bin $B/flasher_args.json out/
+          cd $B && esptool.py --chip esp32s3 merge_bin -o ../../../out/edudrone-cage-merged.bin @flash_args
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edudrone-cage-firmware
+          path: out/
