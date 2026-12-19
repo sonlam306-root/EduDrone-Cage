@@ -79,5 +79,5 @@ git format-patch -1 --stdout > ../patches/0001-edudrone-cage.patch
 ## Đã kiểm / chưa kiểm
 - ✅ Logic bảo vệ pin đã chạy thử trên máy tính bằng bộ test riêng với 5 tình huống, đều đạt: hạ cánh ở chế độ ga tay, hạ cánh ở chế độ giữ độ cao lúc pin tới mức tới hạn, không cho cất cánh khi pin yếu, bỏ qua sụt áp ngắn, không kích hoạt khi chỉ cắm USB.
 - ✅ Mã nguồn mới đã qua kiểm cú pháp bằng gcc.
-- ⏳ **Build đầy đủ bằng ESP-IDF chạy trên GitHub Actions**, xem kết quả ở tab Actions.
+- ✅ **Build đầy đủ bằng ESP-IDF v5.5 trên GitHub Actions đạt**, không có cảnh báo ở các file mới. App khoảng 0.92MB, phân vùng 1.5MB còn trống 37%.
 - ⏳ Chưa thử trên phần cứng thật: hướng IMU, `thrustBase`, PID, LED WS2812.
