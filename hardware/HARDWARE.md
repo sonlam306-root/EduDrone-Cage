@@ -171,18 +171,15 @@ Lực đẩy 8520 + 65mm ở 1S khoảng 30–38g/motor khi pin đầy, giảm k
 
 ---
 
-## 7. Firmware: việc cần làm
-1. `idf.py set-target esp32s3` → menuconfig: giữ `TARGET_ESP32_S2_DRONE_V1_2`, bật `ENABLE_POSITION_HOLD_MODE`.
-2. Hồ sơ motor mặc định là `MOTOR_BRUSHED_720`. Motor 8520 + 65mm nặng và mạnh hơn nên **phải tinh chỉnh lại thrust base + PID** (hoặc thêm hồ sơ `MOTOR_BRUSHED_8520`).
-3. Thêm driver WS2812 (RMT) trên GPIO13 cho LED show. Kênh RMT không đụng LEDC motor.
-4. **Phải viết thêm code cắt motor khi pin yếu**, không có sẵn để bật. Ngưỡng mặc định LOW 3.2V / CRITICAL 3.0V (`pm_esplane.h`), nhưng `pmSystemShutdown()` đang để trống và trạng thái lowPower vẫn gọi `systemSetCanFly(true)`. Cần làm: ≤ 3.4V thì cảnh báo + hạ cánh tự động, ≤ 3.2V thì tắt motor.
-5. Kênh ADC đo pin bị cố định CH1 (`adc_esp32.c:43`), nên **không được đổi GPIO2**.
-6. Không đổi sang module có PSRAM (N4R2) nếu chưa kiểm lại GPIO33–37.
-7. **Hướng trục IMU (rev B):** GY-521 gắn mặt chip quay lên nên trục Z không bị đảo so với chip gắn thẳng trên board. Trục X/Y của module so với mũi drone có thể khác bố trí gốc của ESP-Drone (trục X của GY-521 vuông góc hay song song với hàng chân tuỳ lô).
-   - Trước khi bay, kiểm trên máy thật: đặt drone nằm phẳng thì az ≈ +1g. Chúc mũi xuống, nghiêng phải, quay phải, rồi so dấu với quy ước firmware.
-   - Nếu lệch thì sửa ánh xạ trục trong đoạn đọc MPU6050 (`sensors_mpu6050_*.c` trong `components/core/crazyflie/hal`).
-   - Kiểm WHO_AM_I = 0x68.
-
+## 7. Firmware
+Firmware nằm trong [`firmware/`](../firmware/README.md): ESP-Drone gốc ghim commit + patch EduDrone Cage, GitHub Actions tự build.
+- ✅ Hồ sơ motor `MOTOR_BRUSHED_8520` (thrustBase ước 34000, **phải chỉnh khi bay**).
+- ✅ Chọn hướng gắn IMU `IMU_MOUNT` cho GY-521 mặt chip quay lên; kiểm bằng phép thử nghiêng trong `firmware/README.md`.
+- ✅ Bảo vệ pin: dưới 3.30 V (3 giây) thì tự hạ cánh, dưới 3.10 V (1 giây) thì hạ nhanh rồi cắt motor; khoá motor tới khi điện áp nghỉ trên 3.65 V và cần ga về 0.
+- ✅ LED show WS2812 trên GPIO13 (tham số `ledshow.*`), nháy đỏ khi pin yếu.
+- Giữ nguyên: bảng chân `TARGET_ESP32_S2_DRONE_V1_2`, ADC pin trên GPIO2 (kênh cố định), hệ số chia áp ×2 khớp với 100k/100k.
+- Không đổi sang module có PSRAM (N4R2) nếu chưa kiểm lại GPIO33–37.
+- Còn phải làm trên máy thật: kiểm hướng IMU, chiều motor, chỉnh thrustBase/PID.
 ---
 
 ## 8. Lắp lồng

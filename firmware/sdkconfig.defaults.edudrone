@@ -1,0 +1,30 @@
+# EduDrone Cage (ESP32-S3-MINI-1-N8, rev B main board)
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_TARGET_ESP32_S2_DRONE_V1_2=y
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+
+# 8520 coreless + 65mm props (thrustBase is an estimate: tune in hover)
+CONFIG_MOTOR_BRUSHED_8520=y
+CONFIG_MOTORS_STARTUP_TEST=n
+
+# GY-521 under the board, chip side up. YAW0 = GY-521 X arrow points to the nose.
+# VERIFY with the tilt test in firmware/README.md before the first flight.
+CONFIG_IMU_MOUNT_YAW0=y
+
+# Optical flow + ToF board on J3
+CONFIG_ENABLE_POSITION_HOLD_MODE=y
+
+# Battery guard (auto-land / cut motors)
+CONFIG_BATTERY_GUARD=y
+CONFIG_BATTERY_GUARD_LOW_MV=3300
+CONFIG_BATTERY_GUARD_CRITICAL_MV=3100
+CONFIG_BATTERY_GUARD_REARM_MV=3650
+
+# LED show on J4 (WS2812 data on GPIO13)
+CONFIG_WS2812_ENABLE=y
+CONFIG_WS2812_PIN=13
+CONFIG_WS2812_COUNT=8
+
+# Wi-Fi: SSID becomes EDUDRONE-<MAC>; change the password before using it in class
+CONFIG_WIFI_BASE_SSID="EDUDRONE"
+CONFIG_WIFI_PASSWORD="12345678"

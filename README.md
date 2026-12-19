@@ -28,6 +28,7 @@ cad/edudrone_cage.scad   # khung + lồng tham số (OpenSCAD)
 cad/stl/                 # STL in sẵn: frame, cradle, rib (×12), hub_top, hub_bottom
 pcb/                     # mạch SKiDL, board KiCad 7, BOM, thư viện footprint
 hardware/HARDWARE.md     # sơ đồ khối, bảng chân pin, mạch từng khối, BOM, khối lượng, firmware
+firmware/                # ESP-Drone + patch EduDrone Cage, build.sh, GitHub Actions xuất file .bin
 docs/images/             # ảnh render
 ```
 
@@ -61,7 +62,7 @@ openscad -D 'part="hub_bottom"' -o hub_bottom.stl cad/edudrone_cage.scad
 ## Giấy phép
 
 - Phần cứng (CAD, STL, mạch, PCB, tài liệu): **CERN-OHL-S-2.0**, xem [LICENSE](LICENSE).
-- Firmware (khi thêm vào `firmware/`): **GPL-3.0**, theo ESP-Drone/Crazyflie.
+- Firmware (`firmware/`, patch trên ESP-Drone): **GPL-3.0**, theo ESP-Drone/Crazyflie.
 - Footprint ESP32-S3-MINI-1 lấy từ [espressif/kicad-libraries](https://github.com/espressif/kicad-libraries), giấy phép CC-BY-SA 4.0.
 
 ---
