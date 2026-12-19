@@ -22,10 +22,11 @@ jobs:
       - name: Collect binaries
         shell: bash
         run: |
+          . ${IDF_PATH}/export.sh
           B=firmware/esp-drone/build
           mkdir -p out
           cp $B/ESPDrone.bin $B/bootloader/bootloader.bin $B/partition_table/partition-table.bin $B/flasher_args.json out/
-          cd $B && python -m esptool --chip esp32s3 merge_bin -o ../../../out/edudrone-cage-merged.bin @flash_args
+          cd $B && esptool.py --chip esp32s3 merge_bin -o ../../../out/edudrone-cage-merged.bin @flash_args
       - uses: actions/upload-artifact@v4
         with:
           name: edudrone-cage-firmware
